@@ -1349,6 +1349,98 @@ input[type="range"]::-moz-range-thumb {
   flex-shrink: 0;
 }
 
+.rm-guide-box {
+  padding: 14px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rm-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.rm-guide-head svg {
+  color: var(--primary-strong);
+  flex-shrink: 0;
+}
+
+.rm-guide-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.rm-guide-list strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.rm-tutorial-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.tutorial-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--background-elevated);
+  color: var(--text);
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.tutorial-btn:hover {
+  transform: translateY(-1px);
+}
+
+.tutorial-btn.yt {
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fb7185;
+}
+
+.tutorial-btn.yt:hover {
+  background: rgba(244, 63, 94, 0.14);
+}
+
+.tutorial-btn.shorts {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  color: var(--accent);
+}
+
+.tutorial-btn.shorts:hover {
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+.tutorial-btn.tiktok {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--sky);
+}
+
+.tutorial-btn.tiktok:hover {
+  background: rgba(56, 189, 248, 0.14);
+}
+
 .rm-highlight {
   display: flex;
   align-items: center;

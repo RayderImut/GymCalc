@@ -34,9 +34,9 @@
   />
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/variables.css?v=2.5" />
-  <link rel="stylesheet" href="css/style.css?v=2.5" />
-  <link rel="stylesheet" href="css/responsive.css?v=2.5" />
+  <link rel="stylesheet" href="css/variables.css?v=2.6" />
+  <link rel="stylesheet" href="css/style.css?v=2.6" />
+  <link rel="stylesheet" href="css/responsive.css?v=2.6" />
 
   <!-- Three.js Import Map (zero build step, works directly on GitHub Pages) -->
   <script type="importmap">
@@ -633,6 +633,44 @@
                 <span id="rmSelectionText">Dada • Flat Bench Press • Barbell</span>
               </div>
 
+              <!-- Bilah 4: Panduan Cara Pakai Alat & Video Tutorial (dinamis) -->
+              <div class="rm-guide-box" id="rmGuideBox">
+                <div class="rm-guide-head">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                  <span data-i18n="rmGuideHeading">4. Panduan Penggunaan Alat &amp; Tutorial</span>
+                </div>
+
+                <ul class="rm-guide-list">
+                  <li><strong data-i18n="rmGuideSetupLabel">Setup:</strong> <span id="rmGuideSetup"></span></li>
+                  <li><strong data-i18n="rmGuideFormLabel">Teknik:</strong> <span id="rmGuideForm"></span></li>
+                  <li><strong data-i18n="rmGuideSafetyLabel">Keamanan:</strong> <span id="rmGuideSafety"></span></li>
+                </ul>
+
+                <div class="rm-tutorial-links">
+                  <a id="rmLinkYoutube" class="tutorial-btn yt" href="#" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                    </svg>
+                    <span data-i18n="rmWatchYoutube">YouTube Tutorial</span>
+                  </a>
+                  <a id="rmLinkShorts" class="tutorial-btn shorts" href="#" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                    <span data-i18n="rmWatchShorts">Video Singkat</span>
+                  </a>
+                  <a id="rmLinkTiktok" class="tutorial-btn tiktok" href="#" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                    </svg>
+                    <span data-i18n="rmWatchTiktok">TikTok Form</span>
+                  </a>
+                </div>
+              </div>
+
               <div class="input-grid-2">
                 <div class="input-group">
                   <label for="rmWeight" id="rmWeightLabel" data-i18n="rmWeightLabel">Beban Angkatan (kg)</label>
@@ -889,6 +927,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- App ES Module -->
-  <script type="module" src="js/app.js?v=2.5"></script>
+  <script type="module" src="js/app.js?v=2.6"></script>
 </body>
 </html>

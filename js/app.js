@@ -1,4 +1,4 @@
-import { getLanguage, setLanguage, t } from './i18n.js?v=2.5';
+import { getLanguage, setLanguage, t } from './i18n.js?v=2.6';
 import { validateBodyData } from './validation.js';
 import {
   calculateAllMetrics,
@@ -7,7 +7,11 @@ import {
   CM_TO_IN
 } from './calculator.js';
 import { calculate1RM, calculateWaterIntake } from './gymtools.js';
-import { MUSCLE_GROUPS } from './exercises.js?v=2.5';
+import {
+  MUSCLE_GROUPS,
+  getEquipmentGuide,
+  getTutorialLinks
+} from './exercises.js?v=2.6';
 import {
   getHistory,
   saveHistoryEntry,
@@ -15,7 +19,7 @@ import {
   clearHistory,
   buildCopyText,
   exportResultAsPNG
-} from './history.js?v=2.5';
+} from './history.js?v=2.6';
 import {
   showToast,
   clearValidationErrors,
@@ -24,8 +28,8 @@ import {
   renderGoalPlan,
   renderHistory,
   initTiltCards
-} from './ui.js?v=2.5';
-import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.5';
+} from './ui.js?v=2.6';
+import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.6';
 
 const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -341,8 +345,27 @@ function updateRmSelectionBadge() {
 
   const lang = getLanguage();
   const group = MUSCLE_GROUPS.find((m) => m.id === muscleEl.value) || MUSCLE_GROUPS[0];
-  const shortMuscle = (group.label[lang] || group.label.id).split(' (')[0];
+  const muscleLabel = group.label[lang] || group.label.id;
+  const shortMuscle = muscleLabel.split(' (')[0];
   textEl.textContent = `${shortMuscle} • ${exEl.value} • ${eqEl.value}`;
+
+  // Update dynamic equipment usage guide (written explanation first)
+  const guide = getEquipmentGuide(muscleLabel, exEl.value, eqEl.value, lang);
+  const setupEl = document.getElementById('rmGuideSetup');
+  const formEl = document.getElementById('rmGuideForm');
+  const safetyEl = document.getElementById('rmGuideSafety');
+  if (setupEl) setupEl.textContent = guide.setup;
+  if (formEl) formEl.textContent = guide.form;
+  if (safetyEl) safetyEl.textContent = guide.safety;
+
+  // Update direct social-media video tutorial links
+  const links = getTutorialLinks(exEl.value, eqEl.value);
+  const ytEl = document.getElementById('rmLinkYoutube');
+  const shortsEl = document.getElementById('rmLinkShorts');
+  const ttEl = document.getElementById('rmLinkTiktok');
+  if (ytEl) ytEl.href = links.youtube;
+  if (shortsEl) shortsEl.href = links.shorts;
+  if (ttEl) ttEl.href = links.tiktok;
 }
 
 function update1RM() {

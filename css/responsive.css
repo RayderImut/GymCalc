@@ -437,6 +437,27 @@
     gap: 8px;
   }
 
+  .rm-guide-box {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .rm-guide-list {
+    font-size: 0.78rem;
+  }
+
+  .rm-tutorial-links {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .tutorial-btn {
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 0.76rem;
+  }
+
   .water-numbers strong {
     font-size: 1.4rem;
   }

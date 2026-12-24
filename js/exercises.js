@@ -239,3 +239,129 @@ export const MUSCLE_GROUPS = [
     ]
   }
 ];
+
+/**
+ * Generates tailored setup, execution form, and safety cues for ANY
+ * (Muscle + Exercise + Equipment) combination in ID or EN.
+ */
+export function getEquipmentGuide(muscleLabel, exerciseName, equipmentName, lang = 'id') {
+  const eq = (equipmentName || '').toLowerCase();
+  const isEn = lang === 'en';
+  const shortMuscle = (muscleLabel || '').split(' (')[0];
+
+  // Match equipment category for accurate gym-floor instructions
+  if (eq.includes('barbell') || eq.includes('ez-bar') || eq.includes('trap bar') || eq.includes('swiss bar') || eq.includes('safety squat')) {
+    return isEn
+      ? {
+          setup: `Load plates evenly on the ${equipmentName} and lock both collars tightly before lifting.`,
+          form: `Grip symmetrically, brace your core, and move the bar smoothly through full range of motion targeting ${shortMuscle} during ${exerciseName}.`,
+          safety: `Keep wrists neutral and spine stable; use rack safety pins or a spotter on heavy sets.`
+        }
+      : {
+          setup: `Pasang pelat beban seimbang pada ${equipmentName} dan kunci pengaman (collar) di kedua sisi sebelum mengangkat.`,
+          form: `Genggam bar secara simetris, kencangkan otot inti (brace core), lalu jalankan ${exerciseName} dengan tempo terkontrol fokus ke otot ${shortMuscle}.`,
+          safety: `Jaga pergelangan tangan tetap lurus dan tulang belakang netral; gunakan safety pin rak atau spotter saat beban berat.`
+        };
+  }
+
+  if (eq.includes('dumbbell') || eq.includes('kettlebell')) {
+    return isEn
+      ? {
+          setup: `Select a matching pair of ${equipmentName} that allows clean reps without swinging.`,
+          form: `Control both sides independently during ${exerciseName}, pausing briefly at peak contraction of ${shortMuscle}.`,
+          safety: `Avoid using lower-back momentum; lower weights to your thighs or floor with control after the last rep.`
+        }
+      : {
+          setup: `Pilih beban ${equipmentName} yang seimbang dan memungkinkan repetisi bersih tanpa mengayunkan badan.`,
+          form: `Kontrol sisi kiri dan kanan secara stabil saat melakukan ${exerciseName}, tahan 1 detik di puncak kontraksi otot ${shortMuscle}.`,
+          safety: `Hindari hentakan pinggang/punggung bawah; turunkan beban secara perlahan saat selesai set.`
+        };
+  }
+
+  if (eq.includes('cable')) {
+    return isEn
+      ? {
+          setup: `Set the pulley height and attach the required handle on the ${equipmentName}, then verify the weight pin is seated.`,
+          form: `Step into tension so the cable stays taut from start to finish of ${exerciseName}, isolating ${shortMuscle}.`,
+          safety: `Do not let the weight stack slam between reps; control the negative (eccentric) phase for 2–3 seconds.`
+        }
+      : {
+          setup: `Atur ketinggian katrol (pulley) pada ${equipmentName}, pasang handle dengan benar, dan pastikan pin beban terkunci penuh.`,
+          form: `Mundur/posisikan tubuh hingga kabel langsung tegang sejak awal gerakan ${exerciseName} agar otot ${shortMuscle} terus berkontraksi.`,
+          safety: `Jangan biarkan tumpukan beban membentur keras; kontrol fase turun (eksentrik) selama 2–3 detik.`
+        };
+  }
+
+  if (eq.includes('smith')) {
+    return isEn
+      ? {
+          setup: `Position your stance/bench relative to the fixed bar path of the ${equipmentName} and set the safety catches.`,
+          form: `Unrack by rotating the bar smoothly, then drive through ${exerciseName} with constant tension on ${shortMuscle}.`,
+          safety: `Always lock the hooks firmly back onto the rack pegs before releasing your grip.`
+        }
+      : {
+          setup: `Sesuaikan posisi kaki atau bangku mengikuti jalur tetap ${equipmentName} dan atur pengait pengaman (safety stopper).`,
+          form: `Putar bar untuk membuka kunci, lalu lakukan ${exerciseName} dengan kontrol penuh dan fokus pada kontraksi ${shortMuscle}.`,
+          safety: `Pastikan pengait bar sudah terkunci kembali di tiang sebelum melepas genggaman.`
+        };
+  }
+
+  if (eq.includes('machine') || eq.includes('pec deck') || eq.includes('ghd') || eq.includes('bench')) {
+    return isEn
+      ? {
+          setup: `Adjust seat height, backrest, and pad alignment on the ${equipmentName} so your joint axis lines up with the machine pivot.`,
+          form: `Perform ${exerciseName} smoothly without locking joints hard, keeping continuous focus on ${shortMuscle}.`,
+          safety: `Double-check the weight pin or plate collars and maintain steady breathing (exhale on effort).`
+        }
+      : {
+          setup: `Atur tinggi jok, sandaran, dan bantalan pada ${equipmentName} agar poros sendi sejajar dengan titik putar mesin.`,
+          form: `Dorong atau tarik beban saat ${exerciseName} dengan halus tanpa mengunci sendi secara ekstrem, fokus pada otot ${shortMuscle}.`,
+          safety: `Pastikan pin beban/pelat terpasang aman dan atur napas (buang napas saat mendorong/menarik beban).`
+        };
+  }
+
+  if (eq.includes('band') || eq.includes('trx') || eq.includes('ring')) {
+    return isEn
+      ? {
+          setup: `Anchor the ${equipmentName} securely to a solid post or overhead mount and test tension first.`,
+          form: `Keep core tight and move steadily through ${exerciseName} so ${shortMuscle} stays engaged through peak resistance.`,
+          safety: `Inspect straps/bands for wear before starting and avoid sudden snapping returns.`
+        }
+      : {
+          setup: `Kaitkan ${equipmentName} pada titik penahan yang kokoh dan uji tarikannya terlebih dahulu sebelum mulai.`,
+          form: `Kencangkan perut dan lakukan ${exerciseName} dengan ritme stabil agar otot ${shortMuscle} bekerja penuh di puncak tahanan.`,
+          safety: `Periksa kondisi karet/tali sebelum dipakai dan hindari melepaskan tarikan secara mendadak.`
+        };
+  }
+
+  // Bodyweight, Pull-Up Bar, Dip Station, Plates, Ab Wheel, etc.
+  return isEn
+    ? {
+        setup: `Set a stable grip and body alignment using ${equipmentName} before starting ${exerciseName}.`,
+        form: `Engage your core, move through a full controlled range of motion, and squeeze ${shortMuscle} at the top.`,
+        safety: `Avoid jerking or kipping unless intentional; stop the set if form breaks down.`
+      }
+    : {
+        setup: `Atur pijakan, genggaman, dan postur tubuh yang stabil pada ${equipmentName} sebelum memulai ${exerciseName}.`,
+        form: `Kencangkan core, jalankan rentang gerak penuh secara terkontrol, dan rasakan kontraksi maksimal di otot ${shortMuscle}.`,
+        safety: `Hindari ayunan tubuh berlebih dan hentikan set jika teknik mulai berantakan untuk mencegah cedera.`
+      };
+}
+
+/**
+ * Generates direct social-media video tutorial links tailored to the exact
+ * selected Exercise + Gym Equipment combination.
+ */
+export function getTutorialLinks(exerciseName, equipmentName) {
+  const cleanEq = (equipmentName || '').replace(/\s*\([^)]*\)/g, '').replace(/\+/g, ' ').trim();
+  const baseQuery = `${exerciseName} ${cleanEq} proper form tutorial`;
+  const shortsQuery = `${exerciseName} ${cleanEq} form #shorts`;
+  const tiktokQuery = `${exerciseName} ${cleanEq} gym tutorial`;
+
+  return {
+    youtube: `https://www.youtube.com/results?search_query=${encodeURIComponent(baseQuery)}`,
+    shorts: `https://www.youtube.com/results?search_query=${encodeURIComponent(shortsQuery)}`,
+    tiktok: `https://www.tiktok.com/search?q=${encodeURIComponent(tiktokQuery)}`
+  };
+}
+

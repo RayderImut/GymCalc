@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=2.4';
+import { t } from './i18n.js?v=2.5';
 import { KG_TO_LBS } from './calculator.js';
 
 const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 50; // 314.16

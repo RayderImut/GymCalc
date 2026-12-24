@@ -16,7 +16,7 @@ export const translations = {
     trustPrivacy: '100% Client-Side',
     trust3d: 'Visual 3D Real-Time',
     trustFormula: 'Rumus Ilmiah Teruji',
-    hero3dHint: 'Geser atau scroll untuk rotasi 3D',
+    hero3dHint: 'Klik dumbbell atau geser untuk animasi 3D',
     featuresKicker: 'METRIK INTI',
     featuresTitle: 'Pahami Tubuhmu Seperti Atlet',
     featuresText:
@@ -201,7 +201,7 @@ export const translations = {
     trustPrivacy: '100% Client-Side',
     trust3d: 'Real-Time 3D Visuals',
     trustFormula: 'Validated Formulas',
-    hero3dHint: 'Drag or scroll to rotate 3D',
+    hero3dHint: 'Tap dumbbells or drag for 3D action',
     featuresKicker: 'CORE METRICS',
     featuresTitle: 'Understand Your Body Like an Athlete',
     featuresText:

@@ -1,59 +1,69 @@
-function calculator(data) {
+import {
+  calculateBMI,
+  getBMIStatus,
+  calculateIdealWeightRange,
+  calculateWHtR
+} from './bmi.js';
+import { calculateBMR } from './bmr.js';
+import { calculateTDEE, calculateGoalPlans } from './tdee.js';
+import { calculateBodyFat, getBodyFatStatus } from './bodyfat.js';
 
-  const bmiValue =
-    bmi(
-      data.weight,
-      data.height
-    );
+export const KG_TO_LBS = 2.20462262;
+export const CM_TO_IN = 0.393700787;
 
-  const bmiText =
-    bmiStatus(bmiValue);
+export function toMetric(rawData, unit) {
+  if (unit === 'imperial') {
+    return {
+      gender: rawData.gender,
+      age: rawData.age,
+      height: rawData.height / CM_TO_IN,
+      weight: rawData.weight / KG_TO_LBS,
+      neck: rawData.neck / CM_TO_IN,
+      waist: rawData.waist / CM_TO_IN,
+      hip: rawData.hip / CM_TO_IN,
+      activity: rawData.activity
+    };
+  }
+  return { ...rawData };
+}
 
-  const bmrValue =
-    bmr(
-      data.gender,
-      data.weight,
-      data.height,
-      data.age
-    );
+export function calculateAllMetrics(metricData) {
+  const bmiValue = calculateBMI(metricData.weight, metricData.height);
+  const bmiStatus = getBMIStatus(bmiValue);
+  const idealWeight = calculateIdealWeightRange(metricData.height);
+  const whtr = calculateWHtR(metricData.waist, metricData.height);
 
-  const tdeeValue =
-    tdee(
-      bmrValue,
-      data.activity
-    );
+  const bmrValue = calculateBMR(
+    metricData.gender,
+    metricData.weight,
+    metricData.height,
+    metricData.age
+  );
+  const tdeeValue = calculateTDEE(bmrValue, metricData.activity);
+  const goalPlans = calculateGoalPlans(tdeeValue, metricData.weight);
 
-  const bodyfatValue =
-    bodyfat(
-      data.gender,
-      data.height,
-      data.neck,
-      data.waist
-    );
-
-  const bodyfatText =
-    bodyfatStatus(bodyfatValue);
+  const bodyfatValue = calculateBodyFat(
+    metricData.gender,
+    metricData.height,
+    metricData.neck,
+    metricData.waist,
+    metricData.hip
+  );
+  const bodyfatStatus = getBodyFatStatus(bodyfatValue, metricData.gender);
 
   return {
-
-    bmi:
-      bmiValue,
-
-    bmiStatus:
-      bmiText,
-
-    bmr:
-      bmrValue,
-
-    tdee:
-      tdeeValue,
-
-    bodyfat:
-      bodyfatValue,
-
-    bodyfatStatus:
-      bodyfatText
-
+    gender: metricData.gender,
+    age: metricData.age,
+    weightKg: metricData.weight,
+    heightCm: metricData.height,
+    bmi: bmiValue,
+    bmiStatus,
+    idealWeight,
+    whtr,
+    bmr: bmrValue,
+    tdee: tdeeValue,
+    goalPlans,
+    bodyfat: bodyfatValue,
+    bodyfatStatus
   };
-
 }

@@ -1,41 +1,66 @@
-function validation(data) {
+/**
+ * Validates normalized metric body composition inputs and returns
+ * per-field error translation keys for inline display (no alert()).
+ */
+export function validateBodyData(metricData) {
+  const errors = {};
+
+  const requiredFields = ['age', 'height', 'weight', 'neck', 'waist'];
+  if (metricData.gender === 'female') {
+    requiredFields.push('hip');
+  }
+
+  for (const field of requiredFields) {
+    const val = metricData[field];
+    if (val === '' || val === null || val === undefined || Number.isNaN(val)) {
+      errors[field] = 'errRequired';
+    } else if (val <= 0) {
+      errors[field] = 'errPositive';
+    }
+  }
+
+  if (!errors.age && (metricData.age < 10 || metricData.age > 120)) {
+    errors.age = 'errAgeRange';
+  }
+  if (!errors.height && (metricData.height < 100 || metricData.height > 250)) {
+    errors.height = 'errHeightRange';
+  }
+  if (!errors.weight && (metricData.weight < 25 || metricData.weight > 300)) {
+    errors.weight = 'errWeightRange';
+  }
+  if (!errors.neck && (metricData.neck < 20 || metricData.neck > 70)) {
+    errors.neck = 'errNeckRange';
+  }
+  if (!errors.waist && (metricData.waist < 40 || metricData.waist > 200)) {
+    errors.waist = 'errWaistRange';
+  }
   if (
-    !data.age ||
-    !data.height ||
-    !data.weight ||
-    !data.neck ||
-    !data.waist
+    metricData.gender === 'female' &&
+    !errors.hip &&
+    (metricData.hip < 50 || metricData.hip > 200)
   ) {
-    return {
-      success: false,
-      messageKey: 'validationRequired'
-    };
+    errors.hip = 'errHipRange';
+  }
+
+  if (metricData.gender === 'male' && !errors.waist && !errors.neck) {
+    if (metricData.waist <= metricData.neck) {
+      errors.waist = 'errWaistGtNeck';
+    }
   }
 
   if (
-    data.age <= 0 ||
-    data.height <= 0 ||
-    data.weight <= 0 ||
-    data.neck <= 0 ||
-    data.waist <= 0
+    metricData.gender === 'female' &&
+    !errors.waist &&
+    !errors.hip &&
+    !errors.neck
   ) {
-    return {
-      success: false,
-      messageKey: 'validationPositive'
-    };
-  }
-
-  if (
-    data.height > 300 ||
-    data.weight > 500
-  ) {
-    return {
-      success: false,
-      messageKey: 'validationRealistic'
-    };
+    if (metricData.waist + metricData.hip <= metricData.neck) {
+      errors.waist = 'errFemaleLog';
+    }
   }
 
   return {
-    success: true
+    success: Object.keys(errors).length === 0,
+    errors
   };
 }

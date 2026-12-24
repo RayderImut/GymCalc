@@ -1,182 +1,774 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GymCalc</title>
+  <title>GymCalc — Kalkulator Fitness &amp; Visualisasi 3D Interaktif</title>
+  <meta
+    name="description"
+    content="GymCalc adalah landing page kalkulator fitness modern tanpa backend untuk menghitung BMI, Body Fat (US Navy), BMR, TDEE, Makronutrisi, 1RM, dan Kebutuhan Air dengan visualisasi 3D interaktif."
+  />
+  <meta name="theme-color" content="#090d16" />
 
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GymCalc — Kalkulator Fitness &amp; Visualisasi 3D Interaktif" />
+  <meta
+    property="og:description"
+    content="Hitung BMI, Body Fat, BMR, TDEE, Target Kalori &amp; Makro, 1RM, dan Kebutuhan Air dengan visualisasi 3D interaktif langsung di browser."
+  />
+
+  <!-- SVG Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cpath d='M12 24h6v16h-6zM18 19h6v26h-6zM24 29h16v6H24zM40 19h6v26h-6zM46 24h6v16h-6z' fill='url(%23g)'/%3E%3C/svg%3E"
+  />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Styles -->
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/responsive.css" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <!-- Three.js Import Map (zero build step, works directly on GitHub Pages) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="container nav-wrapper">
-      <a class="logo" href="#home">GymCalc</a>
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-      <ul class="nav-links">
-        <li><a href="#home" data-i18n="navHome">Beranda</a></li>
-        <li><a href="#features" data-i18n="navFeatures">Fitur</a></li>
-        <li><a href="#calculator" data-i18n="navCalculator">Kalkulator</a></li>
-      </ul>
+  <!-- Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-wrapper">
+      <a class="logo" href="#home" aria-label="GymCalc Home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5v11" />
+            <path d="M17.5 6.5v11" />
+            <path d="M3 9v6" />
+            <path d="M21 9v6" />
+            <path d="M6.5 12h11" />
+          </svg>
+        </span>
+        <span class="logo-text">Gym<span class="logo-accent">Calc</span></span>
+      </a>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Navigasi utama">
+        <ul class="nav-links">
+          <li><a href="#home" data-i18n="navHome">Beranda</a></li>
+          <li><a href="#features" data-i18n="navFeatures">Fitur</a></li>
+          <li><a href="#calculator" data-i18n="navCalculator">Kalkulator</a></li>
+          <li><a href="#gym-tools" data-i18n="navTools">Alat Gym</a></li>
+          <li><a href="#faq" data-i18n="navFaq">FAQ</a></li>
+        </ul>
+      </nav>
 
       <div class="nav-actions">
-        <button class="control-btn" id="themeToggle" type="button" aria-label="Ubah tema">
-          <span id="themeIcon">SUN</span>
-          <span data-i18n="themeButton">Terang</span>
+        <button class="control-btn unit-btn" id="unitToggle" type="button" aria-label="Ubah satuan">
+          <span class="unit-badge" id="unitLabel">KG / CM</span>
         </button>
 
         <button class="control-btn" id="languageToggle" type="button" aria-label="Change language">
-          <span>LANG</span>
+          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
           <span id="languageLabel">ID</span>
+        </button>
+
+        <button class="control-btn" id="themeToggle" type="button" aria-label="Ubah tema">
+          <span class="theme-icon-wrap" id="themeIcon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </span>
+          <span id="themeText" data-i18n="themeButtonDark">Gelap</span>
+        </button>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
         </button>
       </div>
     </div>
-  </nav>
+  </header>
 
   <main>
+    <!-- Hero Section -->
     <section class="hero" id="home">
+      <div class="hero-bg-glow" aria-hidden="true"></div>
       <div class="container hero-content">
-        <div class="hero-left">
-          <p class="eyebrow" data-i18n="heroEyebrow">Kalkulator fitness modern</p>
-          <h1 data-i18n="heroTitle">Pantau tubuhmu dengan lebih cerdas</h1>
-          <p data-i18n="heroText">
-            Hitung BMI, Body Fat, BMR, dan TDEE dengan tampilan yang nyaman untuk latihan harianmu.
+        <div class="hero-left reveal">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span data-i18n="heroEyebrow">Kalkulator Fitness 3D Interaktif</span>
+          </div>
+
+          <h1 data-i18n="heroTitle">Ukur Progres Latihanmu dengan Presisi</h1>
+
+          <p class="hero-subtitle" data-i18n="heroText">
+            Hitung BMI, Body Fat (US Navy), BMR, TDEE, target makro, 1RM, hingga kebutuhan air harian secara instan dengan visualisasi 3D interaktif langsung di browser.
           </p>
-          <a href="#calculator" class="hero-btn" data-i18n="heroButton">Mulai Hitung</a>
+
+          <div class="hero-cta-group">
+            <a href="#calculator" class="btn-primary">
+              <span data-i18n="heroButton">Mulai Analisis Tubuh</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a href="#gym-tools" class="btn-secondary" data-i18n="heroSecondaryButton">Alat 1RM &amp; Hidrasi</a>
+          </div>
+
+          <div class="hero-trust-row">
+            <div class="trust-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span data-i18n="trustPrivacy">100% Client-Side</span>
+            </div>
+            <div class="trust-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
+              <span data-i18n="trust3d">Visual 3D Real-Time</span>
+            </div>
+            <div class="trust-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <span data-i18n="trustFormula">Rumus Ilmiah Teruji</span>
+            </div>
+          </div>
         </div>
 
-        <div class="hero-right">
-          <div class="hero-card">
-            <h3 data-i18n="metricTitle">Metrik Fitness</h3>
-            <div class="metric-item"><span>BMI</span></div>
-            <div class="metric-item"><span>Body Fat</span></div>
-            <div class="metric-item"><span>BMR</span></div>
-            <div class="metric-item"><span>TDEE</span></div>
+        <div class="hero-right reveal">
+          <div class="hero-3d-stage" id="hero3dStage">
+            <canvas id="hero3dCanvas" aria-label="Visualisasi Dumbbell 3D Interaktif"></canvas>
+            <div class="hero-3d-fallback" id="hero3dFallback" hidden>
+              <svg width="120" height="120" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M10 24h6v16h-6zM16 18h7v28h-7zM23 29h18v6H23zM41 18h7v28h-7zM48 24h6v16h-6z" fill="currentColor" />
+              </svg>
+            </div>
+
+            <div class="stage-badge top-left">
+              <span class="badge-dot"></span>
+              <span data-i18n="hero3dHint">Geser atau scroll untuk rotasi 3D</span>
+            </div>
+
+            <div class="floating-metrics">
+              <div class="float-metric">
+                <span class="fm-label">BMI</span>
+                <span class="fm-val mono">21.6</span>
+              </div>
+              <div class="float-metric">
+                <span class="fm-label">Body Fat</span>
+                <span class="fm-val mono">11.4%</span>
+              </div>
+              <div class="float-metric">
+                <span class="fm-label">TDEE</span>
+                <span class="fm-val mono">2,680</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Features Section -->
     <section class="features" id="features">
       <div class="container">
-        <div class="section-title">
-          <h2 data-i18n="featuresTitle">Fitur Utama</h2>
-          <p data-i18n="featuresText">Pahami komposisi tubuhmu lewat perhitungan yang praktis.</p>
+        <div class="section-title reveal">
+          <p class="section-kicker" data-i18n="featuresKicker">METRIK INTI</p>
+          <h2 data-i18n="featuresTitle">Pahami Tubuhmu Seperti Atlet</h2>
+          <p data-i18n="featuresText">Semua kalkulasi komposisi tubuh dan strategi nutrisi dalam satu dashboard cepat tanpa login.</p>
         </div>
 
         <div class="feature-grid">
-          <div class="feature-card">
-            <h3>BMI</h3>
-            <p data-i18n="featureBmi">Ketahui kategori indeks massa tubuhmu secara cepat.</p>
+          <article class="feature-card tilt-card reveal">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v18" />
+                <path d="M3 12h18" />
+                <circle cx="12" cy="12" r="9" />
+              </svg>
+            </div>
+            <h3>BMI &amp; WHtR</h3>
+            <p data-i18n="featureBmi">Ketahui kategori indeks massa tubuh, berat badan ideal, serta rasio lingkar pinggang terhadap tinggi.</p>
+          </article>
+
+          <article class="feature-card tilt-card reveal">
+            <div class="feature-icon accent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                <line x1="16" y1="8" x2="2" y2="22" />
+                <line x1="17.5" y1="15" x2="9" y2="15" />
+              </svg>
+            </div>
+            <h3>Body Fat (US Navy)</h3>
+            <p data-i18n="featureBodyFat">Estimasi persentase lemak tubuh akurat dengan metode US Navy khusus pria dan wanita lengkap dengan lingkar pinggul.</p>
+          </article>
+
+          <article class="feature-card tilt-card reveal">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+              </svg>
+            </div>
+            <h3>BMR &amp; TDEE</h3>
+            <p data-i18n="featureBmr">Hitung energi basal (Mifflin-St Jeor) dan total kalori harian sesuai intensitas latihan gym kamu.</p>
+          </article>
+
+          <article class="feature-card tilt-card reveal">
+            <div class="feature-icon accent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 20V10" />
+                <path d="M12 20V4" />
+                <path d="M6 20v-6" />
+              </svg>
+            </div>
+            <h3 data-i18n="featureMacroTitle">Goal &amp; Makro</h3>
+            <p data-i18n="featureTdee">Dapatkan target kalori Cutting, Maintenance, dan Bulking otomatis beserta kebutuhan Protein, Karbo, dan Lemak.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Calculator Section -->
+    <section class="calculator-section" id="calculator">
+      <div class="container">
+        <div class="section-title reveal">
+          <p class="section-kicker" data-i18n="calculatorKicker">ANALISIS KOMPOSISI TUBUH</p>
+          <h2 data-i18n="calculatorTitle">Kalkulator GymCalc</h2>
+          <p data-i18n="calculatorText">Geser slider atau masukkan angka pengukuran tubuhmu untuk melihat hasil dan visualisasi 3D secara langsung.</p>
+        </div>
+
+        <div class="calculator-wrapper">
+          <!-- Input Form -->
+          <form class="calculator-form reveal" id="calculatorForm" novalidate>
+            <div class="form-header">
+              <h3 data-i18n="formHeading">Data Tubuh</h3>
+              <button type="button" class="guide-trigger" id="openGuideBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span data-i18n="measureGuideBtn">Panduan Ukur</span>
+              </button>
+            </div>
+
+            <!-- Gender Segmented Control -->
+            <div class="input-group">
+              <label data-i18n="genderLabel">Jenis Kelamin</label>
+              <div class="segmented-control" role="radiogroup" aria-label="Jenis Kelamin">
+                <input type="radio" name="gender" id="genderMale" value="male" checked />
+                <label for="genderMale" class="seg-option">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="10" cy="14" r="5" />
+                    <path d="M19 5l-5.4 5.4" />
+                    <path d="M15 5h4v4" />
+                  </svg>
+                  <span data-i18n="maleOption">Pria</span>
+                </label>
+
+                <input type="radio" name="gender" id="genderFemale" value="female" />
+                <label for="genderFemale" class="seg-option">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="9" r="5" />
+                    <path d="M12 14v7" />
+                    <path d="M9 18h6" />
+                  </svg>
+                  <span data-i18n="femaleOption">Wanita</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Age -->
+            <div class="input-group" data-field="age">
+              <div class="label-row">
+                <label for="age" data-i18n="ageLabel">Usia (tahun)</label>
+                <span class="range-readout mono" id="ageReadout">24</span>
+              </div>
+              <div class="input-slider-row">
+                <input type="number" id="age" min="10" max="120" step="1" value="24" placeholder="24" required />
+                <input type="range" id="ageRange" min="14" max="80" step="1" value="24" aria-label="Slider Usia" />
+              </div>
+              <p class="field-error" id="ageError" role="alert"></p>
+            </div>
+
+            <!-- Height & Weight -->
+            <div class="input-grid-2">
+              <div class="input-group" data-field="height">
+                <div class="label-row">
+                  <label for="height" id="heightLabel" data-i18n="heightLabel">Tinggi (cm)</label>
+                  <span class="range-readout mono" id="heightReadout">175</span>
+                </div>
+                <div class="input-slider-row">
+                  <input type="number" id="height" min="100" max="250" step="0.5" value="175" placeholder="175" required />
+                  <input type="range" id="heightRange" min="130" max="220" step="1" value="175" aria-label="Slider Tinggi" />
+                </div>
+                <p class="field-error" id="heightError" role="alert"></p>
+              </div>
+
+              <div class="input-group" data-field="weight">
+                <div class="label-row">
+                  <label for="weight" id="weightLabel" data-i18n="weightLabel">Berat (kg)</label>
+                  <span class="range-readout mono" id="weightReadout">70</span>
+                </div>
+                <div class="input-slider-row">
+                  <input type="number" id="weight" min="25" max="300" step="0.5" value="70" placeholder="70" required />
+                  <input type="range" id="weightRange" min="35" max="160" step="0.5" value="70" aria-label="Slider Berat" />
+                </div>
+                <p class="field-error" id="weightError" role="alert"></p>
+              </div>
+            </div>
+
+            <!-- Neck & Waist -->
+            <div class="input-grid-2">
+              <div class="input-group" data-field="neck">
+                <div class="label-row">
+                  <label for="neck" id="neckLabel" data-i18n="neckLabel">Leher (cm)</label>
+                  <span class="range-readout mono" id="neckReadout">38</span>
+                </div>
+                <div class="input-slider-row">
+                  <input type="number" id="neck" min="20" max="70" step="0.5" value="38" placeholder="38" required />
+                  <input type="range" id="neckRange" min="25" max="55" step="0.5" value="38" aria-label="Slider Leher" />
+                </div>
+                <p class="field-error" id="neckError" role="alert"></p>
+              </div>
+
+              <div class="input-group" data-field="waist">
+                <div class="label-row">
+                  <label for="waist" id="waistLabel" data-i18n="waistLabel">Pinggang (cm)</label>
+                  <span class="range-readout mono" id="waistReadout">80</span>
+                </div>
+                <div class="input-slider-row">
+                  <input type="number" id="waist" min="40" max="200" step="0.5" value="80" placeholder="80" required />
+                  <input type="range" id="waistRange" min="50" max="140" step="0.5" value="80" aria-label="Slider Pinggang" />
+                </div>
+                <p class="field-error" id="waistError" role="alert"></p>
+              </div>
+            </div>
+
+            <!-- Hip (Dynamic: Female Only) -->
+            <div class="input-group hip-group" id="hipGroup" data-field="hip" hidden>
+              <div class="label-row">
+                <label for="hip" id="hipLabel" data-i18n="hipLabel">Pinggul (cm)</label>
+                <span class="range-readout mono" id="hipReadout">95</span>
+              </div>
+              <div class="input-slider-row">
+                <input type="number" id="hip" min="50" max="200" step="0.5" value="95" placeholder="95" />
+                <input type="range" id="hipRange" min="65" max="145" step="0.5" value="95" aria-label="Slider Pinggul" />
+              </div>
+              <p class="field-error" id="hipError" role="alert"></p>
+            </div>
+
+            <!-- Activity Level -->
+            <div class="input-group">
+              <label for="activity" data-i18n="activityLabel">Level Aktivitas</label>
+              <select id="activity">
+                <option value="1.2" data-i18n="activitySedentary">Jarang bergerak (kerja duduk, tanpa latihan)</option>
+                <option value="1.375" data-i18n="activityLight">Olahraga ringan (1–3 hari/minggu)</option>
+                <option value="1.55" selected data-i18n="activityModerate">Olahraga sedang (3–5 hari/minggu)</option>
+                <option value="1.725" data-i18n="activityHeavy">Olahraga berat (6–7 hari/minggu)</option>
+                <option value="1.9" data-i18n="activityAthlete">Atlet / latihan 2x sehari</option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button id="calculateBtn" class="btn-primary full-width" type="submit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span data-i18n="calculateButton">Hitung &amp; Simpan</span>
+              </button>
+              <button id="resetBtn" class="btn-ghost" type="button" data-i18n="resetButton">Reset</button>
+            </div>
+          </form>
+
+          <!-- Results Dashboard -->
+          <div class="result-dashboard reveal">
+            <!-- 3D Physique Visualizer Card -->
+            <div class="physique-card">
+              <div class="physique-header">
+                <div>
+                  <span class="mini-kicker" data-i18n="physique3dKicker">VISUALISASI 3D TUBUH</span>
+                  <h3 id="physiqueTitle" data-i18n="physique3dTitle">Siluet Proporsi Real-Time</h3>
+                </div>
+                <span class="status-pill" id="physiqueBadge">Fit</span>
+              </div>
+
+              <div class="physique-stage" id="physique3dStage">
+                <canvas id="physique3dCanvas" aria-label="Visualisasi 3D Proporsi Tubuh"></canvas>
+                <div class="physique-hint">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                  </svg>
+                  <span data-i18n="physiqueDragHint">Drag untuk putar 360°</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Main Metric Cards (with Radial Gauges for BMI & Body Fat) -->
+            <div class="result-grid">
+              <div class="result-card gauge-card">
+                <div class="gauge-wrap">
+                  <svg class="radial-gauge" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="gauge-track" cx="60" cy="60" r="50" />
+                    <circle class="gauge-fill" id="bmiGaugeFill" cx="60" cy="60" r="50" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="metric-label">BMI</span>
+                    <p class="result-value mono" id="bmiResult">22.9</p>
+                  </div>
+                </div>
+                <p class="result-status" id="bmiStatus">Normal</p>
+              </div>
+
+              <div class="result-card gauge-card">
+                <div class="gauge-wrap">
+                  <svg class="radial-gauge" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="gauge-track" cx="60" cy="60" r="50" />
+                    <circle class="gauge-fill accent" id="bodyFatGaugeFill" cx="60" cy="60" r="50" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="metric-label">Body Fat</span>
+                    <p class="result-value mono" id="bodyFatResult">12.5%</p>
+                  </div>
+                </div>
+                <p class="result-status" id="bodyFatStatus">Athlete</p>
+              </div>
+
+              <div class="result-card stat-card">
+                <span class="metric-label">BMR</span>
+                <p class="result-value mono" id="bmrResult">1,679</p>
+                <p class="result-sub" data-i18n="caloriesPerDay">kkal/hari</p>
+              </div>
+
+              <div class="result-card stat-card">
+                <span class="metric-label">TDEE</span>
+                <p class="result-value mono accent-text" id="tdeeResult">2,602</p>
+                <p class="result-sub" data-i18n="caloriesPerDay">kkal/hari</p>
+              </div>
+            </div>
+
+            <!-- Secondary Composition Metrics: Ideal Weight & WHtR -->
+            <div class="mini-metrics-row">
+              <div class="mini-metric-box">
+                <span class="mini-label" data-i18n="idealWeightLabel">Berat Badan Ideal</span>
+                <strong class="mono" id="idealWeightResult">56.7 – 76.3 kg</strong>
+              </div>
+              <div class="mini-metric-box">
+                <span class="mini-label" data-i18n="whtrLabel">Rasio Pinggang / Tinggi (WHtR)</span>
+                <strong class="mono" id="whtrResult">0.46 <span class="whtr-tag" id="whtrStatus">Sehat</span></strong>
+              </div>
+            </div>
+
+            <!-- Health Summary -->
+            <div class="health-summary" id="healthSummary">
+              <div class="summary-head">
+                <span class="summary-label" data-i18n="summaryLabel">Kesimpulan</span>
+                <h3 id="summaryTitle">Sangat sehat (fit)</h3>
+              </div>
+              <p id="summaryDescription">Hasil perhitungan menunjukkan komposisi tubuh yang sangat baik.</p>
+            </div>
+
+            <!-- Goal Planner & Macros -->
+            <div class="goal-planner">
+              <div class="goal-header">
+                <div>
+                  <span class="mini-kicker" data-i18n="goalKicker">GOAL PLANNER &amp; MAKRO</span>
+                  <h3 data-i18n="goalTitle">Target Kalori Harian</h3>
+                </div>
+                <div class="goal-tabs" role="tablist">
+                  <button type="button" class="goal-tab" data-goal="cutting" role="tab" aria-selected="false" data-i18n="goalCutting">Cutting</button>
+                  <button type="button" class="goal-tab active" data-goal="maintenance" role="tab" aria-selected="true" data-i18n="goalMaintenance">Maintain</button>
+                  <button type="button" class="goal-tab" data-goal="bulking" role="tab" aria-selected="false" data-i18n="goalBulking">Bulking</button>
+                </div>
+              </div>
+
+              <div class="goal-calorie-banner">
+                <div>
+                  <span class="goal-cal-label" id="goalCalorieLabel">Maintenance (TDEE)</span>
+                  <p class="goal-cal-value mono" id="goalCalories">2,602 <span data-i18n="caloriesPerDay">kkal/hari</span></p>
+                </div>
+                <span class="goal-delta mono" id="goalDelta">±0 kkal</span>
+              </div>
+
+              <div class="macro-bars">
+                <div class="macro-item">
+                  <div class="macro-top">
+                    <span data-i18n="macroProtein">Protein</span>
+                    <strong class="mono" id="macroProteinVal">160g (25%)</strong>
+                  </div>
+                  <div class="macro-track"><div class="macro-fill protein" id="macroProteinBar"></div></div>
+                </div>
+
+                <div class="macro-item">
+                  <div class="macro-top">
+                    <span data-i18n="macroCarbs">Karbohidrat</span>
+                    <strong class="mono" id="macroCarbsVal">310g (48%)</strong>
+                  </div>
+                  <div class="macro-track"><div class="macro-fill carbs" id="macroCarbsBar"></div></div>
+                </div>
+
+                <div class="macro-item">
+                  <div class="macro-top">
+                    <span data-i18n="macroFat">Lemak Sehat</span>
+                    <strong class="mono" id="macroFatVal">78g (27%)</strong>
+                  </div>
+                  <div class="macro-track"><div class="macro-fill fat" id="macroFatBar"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export / Copy Actions -->
+            <div class="result-actions">
+              <button type="button" class="btn-outline" id="copyResultBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span data-i18n="copyResultBtn">Salin Hasil</span>
+              </button>
+              <button type="button" class="btn-outline" id="exportPngBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span data-i18n="exportPngBtn">Export PNG</span>
+              </button>
+            </div>
           </div>
-          <div class="feature-card">
-            <h3>Body Fat</h3>
-            <p data-i18n="featureBodyFat">Estimasi persentase lemak tubuh dengan data sederhana.</p>
+        </div>
+
+        <!-- Local History Card -->
+        <div class="history-panel reveal" id="historyPanel">
+          <div class="history-header">
+            <div>
+              <h3 data-i18n="historyTitle">Riwayat Perhitungan Lokal</h3>
+              <p data-i18n="historySubtitle">Disimpan otomatis di browser (maks. 10 entri terakhir, tanpa database).</p>
+            </div>
+            <button type="button" class="btn-ghost small" id="clearHistoryBtn" data-i18n="clearHistoryBtn">Hapus Semua</button>
           </div>
-          <div class="feature-card">
-            <h3>BMR</h3>
-            <p data-i18n="featureBmr">Lihat estimasi kalori yang dibakar tubuh saat istirahat.</p>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Extra Gym Tools Section (1RM + Water Intake) -->
+    <section class="gym-tools-section" id="gym-tools">
+      <div class="container">
+        <div class="section-title reveal">
+          <p class="section-kicker" data-i18n="toolsKicker">PERLENGKAPAN ANAK GYM</p>
+          <h2 data-i18n="toolsTitle">Alat Tambahan Latihan</h2>
+          <p data-i18n="toolsText">Hitung kekuatan angkatan maksimal (1RM) dan kebutuhan hidrasi harianmu saat latihan.</p>
+        </div>
+
+        <div class="tools-grid">
+          <!-- 1RM Calculator -->
+          <div class="tool-card reveal">
+            <div class="tool-head">
+              <div class="feature-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6.5 6.5v11" />
+                  <path d="M17.5 6.5v11" />
+                  <path d="M3 9v6" />
+                  <path d="M21 9v6" />
+                  <path d="M6.5 12h11" />
+                </svg>
+              </div>
+              <div>
+                <h3 data-i18n="oneRmTitle">Kalkulator 1RM (One Rep Max)</h3>
+                <p data-i18n="oneRmDesc">Estimasi beban maksimal 1 repetisi dengan rata-rata rumus Epley &amp; Brzycki.</p>
+              </div>
+            </div>
+
+            <div class="tool-form">
+              <div class="input-group">
+                <label for="rmExercise" data-i18n="rmExerciseLabel">Gerakan Latihan</label>
+                <select id="rmExercise">
+                  <option value="Bench Press">Bench Press</option>
+                  <option value="Back Squat">Back Squat</option>
+                  <option value="Deadlift">Deadlift</option>
+                  <option value="Overhead Press">Overhead Press</option>
+                </select>
+              </div>
+
+              <div class="input-grid-2">
+                <div class="input-group">
+                  <label for="rmWeight" id="rmWeightLabel" data-i18n="rmWeightLabel">Beban Angkatan (kg)</label>
+                  <input type="number" id="rmWeight" min="1" max="600" step="0.5" value="80" />
+                </div>
+                <div class="input-group">
+                  <label for="rmReps" data-i18n="rmRepsLabel">Jumlah Repetisi (1–15)</label>
+                  <input type="number" id="rmReps" min="1" max="15" step="1" value="5" />
+                </div>
+              </div>
+            </div>
+
+            <div class="rm-highlight">
+              <span data-i18n="rmEstimated">Estimasi 1RM</span>
+              <strong class="mono" id="rmMainResult">91.7 kg</strong>
+            </div>
+
+            <div class="rm-table" id="rmTable"></div>
           </div>
-          <div class="feature-card">
-            <h3>TDEE</h3>
-            <p data-i18n="featureTdee">Hitung kebutuhan kalori harian berdasarkan aktivitas.</p>
+
+          <!-- Water Intake Calculator -->
+          <div class="tool-card reveal">
+            <div class="tool-head">
+              <div class="feature-icon accent">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 data-i18n="waterTitle">Kebutuhan Air Harian</h3>
+                <p data-i18n="waterDesc">Hitung target cairan harian berdasarkan berat badan, durasi latihan, dan intensitas keringat.</p>
+              </div>
+            </div>
+
+            <div class="tool-form">
+              <div class="input-grid-2">
+                <div class="input-group">
+                  <label for="waterWeight" id="waterWeightLabel" data-i18n="weightLabel">Berat (kg)</label>
+                  <input type="number" id="waterWeight" min="25" max="300" step="0.5" value="70" />
+                </div>
+                <div class="input-group">
+                  <label for="waterWorkout" data-i18n="waterDurationLabel">Durasi Latihan (menit)</label>
+                  <input type="number" id="waterWorkout" min="0" max="240" step="10" value="60" />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="waterClimate" data-i18n="waterClimateLabel">Kondisi / Intensitas Keringat</label>
+                <select id="waterClimate">
+                  <option value="0" data-i18n="climateNormal">Normal / Ruangan ber-AC</option>
+                  <option value="0.4" data-i18n="climateWarm">Hangat / Keringat sedang (+0.4L)</option>
+                  <option value="0.8" data-i18n="climateHot">Panas / Latihan intensif (+0.8L)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="water-result-box">
+              <div class="water-numbers">
+                <div>
+                  <span data-i18n="waterTargetLabel">Target Harian</span>
+                  <strong class="mono" id="waterLiters">3.15 L</strong>
+                </div>
+                <div class="water-glasses">
+                  <strong class="mono" id="waterGlasses">~13</strong>
+                  <span data-i18n="waterGlassesLabel">gelas (250 ml)</span>
+                </div>
+              </div>
+              <div class="water-bar-track">
+                <div class="water-bar-fill" id="waterBarFill"></div>
+              </div>
+              <p class="water-tip" id="waterTip" data-i18n="waterTipText">Minum 500 ml air 1–2 jam sebelum latihan dan teguk sedikit demi sedikit di antara set.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="calculator-section" id="calculator">
+    <!-- Education, Formulas & FAQ Section -->
+    <section class="faq-section" id="faq">
       <div class="container">
-        <div class="section-title">
-          <h2 data-i18n="calculatorTitle">Kalkulator GymCalc</h2>
-          <p data-i18n="calculatorText">Isi data tubuhmu di bawah ini.</p>
+        <div class="section-title reveal">
+          <p class="section-kicker" data-i18n="faqKicker">EDUKASI &amp; METODOLOGI</p>
+          <h2 data-i18n="faqTitle">Rumus Ilmiah &amp; Pertanyaan Umum</h2>
+          <p data-i18n="faqText">Transparansi rumus yang digunakan GymCalc agar kamu memahami arti setiap angka.</p>
         </div>
 
-        <div class="calculator-wrapper">
-          <div class="calculator-form">
-            <div class="input-group">
-              <label for="gender" data-i18n="genderLabel">Jenis Kelamin</label>
-              <select id="gender">
-                <option value="male" data-i18n="maleOption">Pria</option>
-                <option value="female" data-i18n="femaleOption">Wanita</option>
-              </select>
-            </div>
+        <div class="formula-grid reveal">
+          <div class="formula-card">
+            <span class="formula-tag">BMR</span>
+            <h4>Mifflin-St Jeor</h4>
+            <p data-i18n="formulaBmrDesc">Standar klinis paling akurat untuk mengestimasi kalori basal berdasarkan berat, tinggi, usia, dan jenis kelamin.</p>
+          </div>
+          <div class="formula-card">
+            <span class="formula-tag">Body Fat</span>
+            <h4>US Navy (Hodgdon-Beckett)</h4>
+            <p data-i18n="formulaBfDesc">Menggunakan rasio lingkar leher, pinggang, dan pinggul (khusus wanita) dalam satuan metrik presisi.</p>
+          </div>
+          <div class="formula-card">
+            <span class="formula-tag">Strength</span>
+            <h4>Epley &amp; Brzycki 1RM</h4>
+            <p data-i18n="formulaRmDesc">Kombinasi dua rumus kekuatan paling populer untuk memetakan beban angkatan 1RM tanpa risiko cedera uji coba langsung.</p>
+          </div>
+        </div>
 
-            <div class="input-group">
-              <label for="age" data-i18n="ageLabel">Usia</label>
-              <input type="number" id="age" placeholder="Contoh: 19" data-i18n-placeholder="agePlaceholder">
+        <div class="faq-list reveal" id="faqList">
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faqQ1">Apakah data tubuh saya dikirim ke server?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-answer">
+              <p data-i18n="faqA1">Tidak. GymCalc berjalan 100% di sisi browser (client-side) tanpa backend dan tanpa database. Riwayat hanya disimpan di localStorage perangkatmu sendiri.</p>
             </div>
-
-            <div class="input-group">
-              <label for="height" data-i18n="heightLabel">Tinggi (cm)</label>
-              <input type="number" id="height" placeholder="Contoh: 180" data-i18n-placeholder="heightPlaceholder">
-            </div>
-
-            <div class="input-group">
-              <label for="weight" data-i18n="weightLabel">Berat (kg)</label>
-              <input type="number" id="weight" placeholder="Contoh: 70" data-i18n-placeholder="weightPlaceholder">
-            </div>
-
-            <div class="input-group">
-              <label for="neck" data-i18n="neckLabel">Leher (cm)</label>
-              <input type="number" id="neck" placeholder="Contoh: 40" data-i18n-placeholder="neckPlaceholder">
-            </div>
-
-            <div class="input-group">
-              <label for="waist" data-i18n="waistLabel">Pinggang (cm)</label>
-              <input type="number" id="waist" placeholder="Contoh: 80" data-i18n-placeholder="waistPlaceholder">
-            </div>
-
-            <div class="input-group">
-              <label for="activity" data-i18n="activityLabel">Level Aktivitas</label>
-              <select id="activity">
-                <option value="1.2" data-i18n="activitySedentary">Jarang bergerak</option>
-                <option value="1.375" data-i18n="activityLight">Olahraga ringan</option>
-                <option value="1.55" data-i18n="activityModerate">Olahraga sedang</option>
-                <option value="1.725" data-i18n="activityHeavy">Olahraga berat</option>
-                <option value="1.9" data-i18n="activityAthlete">Atlet</option>
-              </select>
-            </div>
-
-            <button id="calculateBtn" type="button" data-i18n="calculateButton">Hitung</button>
           </div>
 
-          <div class="result-wrapper">
-            <div class="result-card">
-              <h3>BMI</h3>
-              <h1 id="bmiResult">0</h1>
-              <p id="bmiStatus">---</p>
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faqQ2">Kenapa atlet gym bisa punya BMI tinggi tapi tetap fit?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-answer">
+              <p data-i18n="faqA2">BMI tidak membedakan massa otot dan massa lemak. Karena itu GymCalc memadukan BMI dengan Body Fat (US Navy) dan Rasio Pinggang/Tinggi (WHtR) agar evaluasimu lebih objektif.</p>
             </div>
+          </div>
 
-            <div class="result-card">
-              <h3>Body Fat</h3>
-              <h1 id="bodyFatResult">0%</h1>
-              <p id="bodyFatStatus">---</p>
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faqQ3">Bagaimana cara memilih defisit (Cutting) atau surplus (Bulking)?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-answer">
+              <p data-i18n="faqA3">Untuk menurunkan lemak sambil mempertahankan otot, gunakan defisit sekitar 15–20% (sekitar -400 hingga -500 kkal dari TDEE) dengan protein tinggi. Untuk bulking bersih, cukup surplus +250 hingga +350 kkal.</p>
             </div>
+          </div>
 
-            <div class="result-card">
-              <h3>BMR</h3>
-              <h1 id="bmrResult">0</h1>
-              <p data-i18n="caloriesPerDay">Kalori/hari</p>
-            </div>
-
-            <div class="result-card">
-              <h3>TDEE</h3>
-              <h1 id="tdeeResult">0</h1>
-              <p data-i18n="caloriesPerDay">Kalori/hari</p>
-            </div>
-
-            <div class="health-summary" id="healthSummary" hidden>
-              <p class="summary-label" data-i18n="summaryLabel">Kesimpulan</p>
-              <h3 id="summaryTitle">---</h3>
-              <p id="summaryDescription">---</p>
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faqQ4">Kapan waktu terbaik mengukur lingkar pinggang dan berat badan?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-answer">
+              <p data-i18n="faqA4">Lakukan di pagi hari setelah bangun tidur dan ke kamar mandi, sebelum makan atau minum, dengan pita ukur rata di kulit tanpa menarik perut ke dalam.</p>
             </div>
           </div>
         </div>
@@ -184,19 +776,105 @@
     </section>
   </main>
 
+  <!-- Footer -->
   <footer class="footer">
-    <div class="container">
-      <p data-i18n="footerText">(c) 2026 GymCalc - Kalkulator Fitness</p>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#home">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 6.5v11" />
+              <path d="M17.5 6.5v11" />
+              <path d="M3 9v6" />
+              <path d="M21 9v6" />
+              <path d="M6.5 12h11" />
+            </svg>
+          </span>
+          <span class="logo-text">Gym<span class="logo-accent">Calc</span></span>
+        </a>
+        <p class="footer-disclaimer" data-i18n="footerDisclaimer">
+          Catatan: Seluruh hasil perhitungan GymCalc merupakan estimasi edukatif untuk perencanaan latihan dan nutrisi, bukan pengganti diagnosis atau saran medis profesional.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="#home" data-i18n="navHome">Beranda</a>
+        <a href="#features" data-i18n="navFeatures">Fitur</a>
+        <a href="#calculator" data-i18n="navCalculator">Kalkulator</a>
+        <a href="#gym-tools" data-i18n="navTools">Alat Gym</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p data-i18n="footerText">© 2026 GymCalc — Kalkulator Fitness 3D Interaktif</p>
     </div>
   </footer>
 
-  <script src="js/bmi.js"></script>
-  <script src="js/bmr.js"></script>
-  <script src="js/tdee.js"></script>
-  <script src="js/bodyfat.js"></script>
-  <script src="js/validation.js"></script>
-  <script src="js/calculator.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Measurement Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="guideModalTitle" data-i18n="guideModalTitle">Panduan Pengukuran Tubuh (US Navy)</h3>
+        <button type="button" class="modal-close" id="closeGuideBtn" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-diagram" aria-hidden="true">
+          <svg viewBox="0 0 180 260" fill="none">
+            <!-- Stylized body outline -->
+            <circle cx="90" cy="34" r="18" stroke="currentColor" stroke-width="2.2" opacity="0.65" />
+            <path d="M78 52v14l-26 12c-8 4-12 12-12 22v44h16v-36l4 98h60l4-98v36h16v-44c0-10-4-18-12-22l-26-12V52" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="0.65" />
+            <!-- Neck line -->
+            <line x1="66" y1="60" x2="114" y2="60" stroke="#10b981" stroke-width="3" stroke-dasharray="4 3" />
+            <circle cx="122" cy="60" r="8" fill="#10b981" />
+            <text x="122" y="64" text-anchor="middle" fill="#06211f" font-size="10" font-weight="800">1</text>
+            <!-- Waist line -->
+            <line x1="50" y1="142" x2="130" y2="142" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3" />
+            <circle cx="138" cy="142" r="8" fill="#f59e0b" />
+            <text x="138" y="146" text-anchor="middle" fill="#06211f" font-size="10" font-weight="800">2</text>
+            <!-- Hip line -->
+            <line x1="46" y1="176" x2="134" y2="176" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4 3" />
+            <circle cx="142" cy="176" r="8" fill="#38bdf8" />
+            <text x="142" y="180" text-anchor="middle" fill="#06211f" font-size="10" font-weight="800">3</text>
+          </svg>
+        </div>
+
+        <ol class="guide-steps">
+          <li>
+            <strong class="step-badge emerald">1</strong>
+            <div>
+              <h4 data-i18n="guideNeckTitle">Lingkar Leher</h4>
+              <p data-i18n="guideNeckDesc">Ukur tepat di bawah jakun dengan posisi kepala tegak dan bahu rileks. Pita ukur tidak terlalu ketat.</p>
+            </div>
+          </li>
+          <li>
+            <strong class="step-badge amber">2</strong>
+            <div>
+              <h4 data-i18n="guideWaistTitle">Lingkar Pinggang</h4>
+              <p data-i18n="guideWaistDesc">Pria: ukur sejajar pusar setelah mengembuskan napas normal. Wanita: ukur pada bagian pinggang paling ramping.</p>
+            </div>
+          </li>
+          <li>
+            <strong class="step-badge sky">3</strong>
+            <div>
+              <h4 data-i18n="guideHipTitle">Lingkar Pinggul (Wanita)</h4>
+              <p data-i18n="guideHipDesc">Ukur mengelilingi bagian pinggul/bokong yang paling lebar dengan posisi kaki rapat dan pita sejajar lantai.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- App ES Module -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

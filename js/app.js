@@ -1,217 +1,504 @@
-const translations = {
-  id: {
-    navHome: 'Beranda',
-    navFeatures: 'Fitur',
-    navCalculator: 'Kalkulator',
-    themeButtonLight: 'Terang',
-    themeButtonDark: 'Gelap',
-    heroEyebrow: 'Kalkulator fitness modern',
-    heroTitle: 'Pantau tubuhmu dengan lebih cerdas',
-    heroText: 'Hitung BMI, Body Fat, BMR, dan TDEE dengan tampilan yang nyaman untuk latihan harianmu.',
-    heroButton: 'Mulai Hitung',
-    metricTitle: 'Metrik Fitness',
-    featuresTitle: 'Fitur Utama',
-    featuresText: 'Pahami komposisi tubuhmu lewat perhitungan yang praktis.',
-    featureBmi: 'Ketahui kategori indeks massa tubuhmu secara cepat.',
-    featureBodyFat: 'Estimasi persentase lemak tubuh dengan data sederhana.',
-    featureBmr: 'Lihat estimasi kalori yang dibakar tubuh saat istirahat.',
-    featureTdee: 'Hitung kebutuhan kalori harian berdasarkan aktivitas.',
-    calculatorTitle: 'Kalkulator GymCalc',
-    calculatorText: 'Isi data tubuhmu di bawah ini.',
-    genderLabel: 'Jenis Kelamin',
-    maleOption: 'Pria',
-    femaleOption: 'Wanita',
-    ageLabel: 'Usia',
-    heightLabel: 'Tinggi (cm)',
-    weightLabel: 'Berat (kg)',
-    neckLabel: 'Leher (cm)',
-    waistLabel: 'Pinggang (cm)',
-    activityLabel: 'Level Aktivitas',
-    activitySedentary: 'Jarang bergerak',
-    activityLight: 'Olahraga ringan',
-    activityModerate: 'Olahraga sedang',
-    activityHeavy: 'Olahraga berat',
-    activityAthlete: 'Atlet',
-    agePlaceholder: 'Contoh: 19',
-    heightPlaceholder: 'Contoh: 180',
-    weightPlaceholder: 'Contoh: 70',
-    neckPlaceholder: 'Contoh: 40',
-    waistPlaceholder: 'Contoh: 80',
-    calculateButton: 'Hitung',
-    caloriesPerDay: 'Kalori/hari',
-    footerText: '(c) 2026 GymCalc - Kalkulator Fitness',
-    summaryLabel: 'Kesimpulan',
-    summaryNeedsAttentionTitle: 'Kurang sehat',
-    summaryNeedsAttentionText: 'Hasil perhitungan menunjukkan beberapa angka berada di luar rentang ideal. Gunakan ini sebagai tanda untuk memperbaiki pola makan, latihan, dan istirahat secara bertahap.',
-    summaryHealthyTitle: 'Sehat (normal)',
-    summaryHealthyText: 'Hasil perhitungan berada di rentang yang cukup baik. Pertahankan rutinitas latihan, asupan nutrisi, dan kebiasaan tidur yang konsisten.',
-    summaryFitTitle: 'Sangat sehat (fit)',
-    summaryFitText: 'Hasil perhitungan menunjukkan komposisi tubuh yang sangat baik. Pertahankan progresmu dengan latihan terukur dan pemulihan yang cukup.',
-    validationRequired: 'Mohon isi semua data terlebih dahulu.',
-    validationPositive: 'Input tidak boleh bernilai nol atau negatif.',
-    validationRealistic: 'Input terlalu jauh dari batas realistis.',
-    Underweight: 'Berat badan kurang',
-    Normal: 'Normal',
-    Overweight: 'Berat badan berlebih',
-    Obese: 'Obesitas',
-    Athlete: 'Atlet',
-    Fit: 'Fit',
-    Average: 'Rata-rata',
-    High: 'Tinggi'
+import { getLanguage, setLanguage, t } from './i18n.js';
+import { validateBodyData } from './validation.js';
+import {
+  calculateAllMetrics,
+  toMetric,
+  KG_TO_LBS,
+  CM_TO_IN
+} from './calculator.js';
+import { calculate1RM, calculateWaterIntake } from './gymtools.js';
+import {
+  getHistory,
+  saveHistoryEntry,
+  deleteHistoryEntry,
+  clearHistory,
+  buildCopyText,
+  exportResultAsPNG
+} from './history.js';
+import {
+  showToast,
+  clearValidationErrors,
+  renderValidationErrors,
+  renderResults,
+  renderGoalPlan,
+  renderHistory,
+  initTiltCards
+} from './ui.js';
+import { Hero3DScene, Physique3DScene } from './scene3d.js';
+
+const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+let currentUnit = localStorage.getItem('gymcalc-unit') || 'metric';
+let activeGoal = 'maintenance';
+let lastResult = null;
+let hero3d = null;
+let physique3d = null;
+
+const FIELD_CONFIG = {
+  metric: {
+    height: { min: 130, max: 220, step: 1, def: 175 },
+    weight: { min: 35, max: 160, step: 0.5, def: 70 },
+    neck: { min: 25, max: 55, step: 0.5, def: 38 },
+    waist: { min: 50, max: 140, step: 0.5, def: 80 },
+    hip: { min: 65, max: 145, step: 0.5, def: 95 }
   },
-  en: {
-    navHome: 'Home',
-    navFeatures: 'Features',
-    navCalculator: 'Calculator',
-    themeButtonLight: 'Light',
-    themeButtonDark: 'Dark',
-    heroEyebrow: 'Modern fitness calculator',
-    heroTitle: 'Track your body smarter',
-    heroText: 'Calculate BMI, Body Fat, BMR, and TDEE with a comfortable interface for daily training.',
-    heroButton: 'Start Calculate',
-    metricTitle: 'Fitness Metrics',
-    featuresTitle: 'Main Features',
-    featuresText: 'Understand your body composition with practical calculations.',
-    featureBmi: 'Know your body mass index category instantly.',
-    featureBodyFat: 'Estimate your body fat percentage with simple data.',
-    featureBmr: 'See estimated calories your body burns at rest.',
-    featureTdee: 'Calculate your daily calorie needs based on activity.',
-    calculatorTitle: 'GymCalc Calculator',
-    calculatorText: 'Fill your body information below.',
-    genderLabel: 'Gender',
-    maleOption: 'Male',
-    femaleOption: 'Female',
-    ageLabel: 'Age',
-    heightLabel: 'Height (cm)',
-    weightLabel: 'Weight (kg)',
-    neckLabel: 'Neck (cm)',
-    waistLabel: 'Waist (cm)',
-    activityLabel: 'Activity Level',
-    activitySedentary: 'Sedentary',
-    activityLight: 'Light Exercise',
-    activityModerate: 'Moderate Exercise',
-    activityHeavy: 'Heavy Exercise',
-    activityAthlete: 'Athlete',
-    agePlaceholder: 'Example: 19',
-    heightPlaceholder: 'Example: 180',
-    weightPlaceholder: 'Example: 70',
-    neckPlaceholder: 'Example: 40',
-    waistPlaceholder: 'Example: 80',
-    calculateButton: 'Calculate',
-    caloriesPerDay: 'Calories/day',
-    footerText: '(c) 2026 GymCalc - Fitness Calculator',
-    summaryLabel: 'Summary',
-    summaryNeedsAttentionTitle: 'Needs attention',
-    summaryNeedsAttentionText: 'The calculation shows some numbers outside the ideal range. Use this as a cue to improve nutrition, training, and recovery gradually.',
-    summaryHealthyTitle: 'Healthy (normal)',
-    summaryHealthyText: 'The calculation is within a good general range. Keep your training routine, nutrition, and sleep habits consistent.',
-    summaryFitTitle: 'Very healthy (fit)',
-    summaryFitText: 'The calculation shows a very good body composition. Keep the progress going with measured training and enough recovery.',
-    validationRequired: 'Please fill all fields.',
-    validationPositive: 'Input cannot be zero or negative.',
-    validationRealistic: 'Input is unrealistic.',
-    Underweight: 'Underweight',
-    Normal: 'Normal',
-    Overweight: 'Overweight',
-    Obese: 'Obese',
-    Athlete: 'Athlete',
-    Fit: 'Fit',
-    Average: 'Average',
-    High: 'High'
+  imperial: {
+    height: { min: 51, max: 87, step: 0.5, def: 69 },
+    weight: { min: 77, max: 350, step: 1, def: 154 },
+    neck: { min: 10, max: 22, step: 0.2, def: 15 },
+    waist: { min: 20, max: 55, step: 0.5, def: 31.5 },
+    hip: { min: 26, max: 57, step: 0.5, def: 37.5 }
   }
 };
 
-let currentLanguage =
-  localStorage.getItem('gymcalc-language') || 'id';
-
-let lastResult = null;
-
-function getTranslation(key) {
-  return translations[currentLanguage][key] || key;
+function getSelectedGender() {
+  return document.querySelector('input[name="gender"]:checked')?.value || 'male';
 }
 
-function applyLanguage(language) {
-  currentLanguage = language;
-  localStorage.setItem('gymcalc-language', language);
-  document.documentElement.lang = language;
-
-  document.querySelectorAll('[data-i18n]').forEach((element) => {
-    const key = element.dataset.i18n;
-    element.textContent = getTranslation(key);
-  });
-
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
-    const key = element.dataset.i18nPlaceholder;
-    element.placeholder = getTranslation(key);
-  });
-
-  document.getElementById('languageLabel').textContent =
-    language.toUpperCase();
-
-  updateThemeButton();
-
-  if (lastResult) {
-    ui(lastResult);
-  }
+function readRawFormData() {
+  return {
+    gender: getSelectedGender(),
+    age: Number(document.getElementById('age').value),
+    height: Number(document.getElementById('height').value),
+    weight: Number(document.getElementById('weight').value),
+    neck: Number(document.getElementById('neck').value),
+    waist: Number(document.getElementById('waist').value),
+    hip: Number(document.getElementById('hip').value),
+    activity: Number(document.getElementById('activity').value)
+  };
 }
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem('gymcalc-theme', theme);
   updateThemeButton();
+  hero3d?.setTheme(theme);
+  physique3d?.setTheme(theme);
 }
 
 function updateThemeButton() {
-  const theme = document.documentElement.dataset.theme || 'light';
-  const themeIcon = document.getElementById('themeIcon');
-  const themeText = document.querySelector('#themeToggle [data-i18n]');
+  const theme = document.documentElement.dataset.theme || 'dark';
+  document.getElementById('themeIcon').innerHTML = theme === 'dark' ? MOON_SVG : SUN_SVG;
+  document.getElementById('themeText').textContent =
+    theme === 'dark' ? t('themeButtonDark') : t('themeButtonLight');
+}
 
-  themeIcon.textContent = theme === 'dark' ? 'MOON' : 'SUN';
-  themeText.textContent =
-    theme === 'dark'
-      ? getTranslation('themeButtonDark')
-      : getTranslation('themeButtonLight');
+function applyUnitLabels() {
+  const isImp = currentUnit === 'imperial';
+  document.getElementById('unitLabel').textContent = isImp ? 'LBS / IN' : 'KG / CM';
+
+  document.getElementById('heightLabel').textContent = t(
+    isImp ? 'heightLabelImperial' : 'heightLabelMetric'
+  );
+  document.getElementById('weightLabel').textContent = t(
+    isImp ? 'weightLabelImperial' : 'weightLabelMetric'
+  );
+  document.getElementById('neckLabel').textContent = t(
+    isImp ? 'neckLabelImperial' : 'neckLabelMetric'
+  );
+  document.getElementById('waistLabel').textContent = t(
+    isImp ? 'waistLabelImperial' : 'waistLabelMetric'
+  );
+  document.getElementById('hipLabel').textContent = t(
+    isImp ? 'hipLabelImperial' : 'hipLabelMetric'
+  );
+  document.getElementById('rmWeightLabel').textContent = t(
+    isImp ? 'rmWeightLabelImperial' : 'rmWeightLabelMetric'
+  );
+  document.getElementById('waterWeightLabel').textContent = t(
+    isImp ? 'weightLabelImperial' : 'weightLabelMetric'
+  );
+}
+
+function convertInputsToUnit(targetUnit) {
+  if (targetUnit === currentUnit) return;
+  const toImp = targetUnit === 'imperial';
+
+  const convertVal = (id, factor) => {
+    const input = document.getElementById(id);
+    const val = Number(input.value);
+    if (!Number.isNaN(val) && val > 0) {
+      input.value = (toImp ? val * factor : val / factor).toFixed(1);
+    }
+  };
+
+  convertVal('height', CM_TO_IN);
+  convertVal('weight', KG_TO_LBS);
+  convertVal('neck', CM_TO_IN);
+  convertVal('waist', CM_TO_IN);
+  convertVal('hip', CM_TO_IN);
+  convertVal('rmWeight', KG_TO_LBS);
+  convertVal('waterWeight', KG_TO_LBS);
+
+  currentUnit = targetUnit;
+  localStorage.setItem('gymcalc-unit', currentUnit);
+
+  const cfg = FIELD_CONFIG[currentUnit];
+  for (const [field, conf] of Object.entries(cfg)) {
+    const range = document.getElementById(`${field}Range`);
+    const input = document.getElementById(field);
+    if (range) {
+      range.min = conf.min;
+      range.max = conf.max;
+      range.step = conf.step;
+      range.value = input.value;
+    }
+    const readout = document.getElementById(`${field}Readout`);
+    if (readout) readout.textContent = input.value;
+  }
+
+  applyUnitLabels();
+  runCalculation(false);
+  update1RM();
+  updateWater();
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
+  });
+
+  document.getElementById('languageLabel').textContent = getLanguage().toUpperCase();
+  updateThemeButton();
+  applyUnitLabels();
+
+  if (lastResult) {
+    renderResults(lastResult, currentUnit, activeGoal);
+  }
+  renderHistory(getHistory(), handleDeleteHistory);
+  update1RM();
+}
+
+function syncGenderField() {
+  const isFemale = getSelectedGender() === 'female';
+  const hipGroup = document.getElementById('hipGroup');
+  hipGroup.hidden = !isFemale;
+}
+
+function runCalculation(saveToHistory = false) {
+  const raw = readRawFormData();
+  const metricData = toMetric(raw, currentUnit);
+  const check = validateBodyData(metricData);
+
+  if (!check.success) {
+    renderValidationErrors(check.errors);
+    if (saveToHistory) showToast(t('toastFixErrors'), true);
+    return;
+  }
+
+  clearValidationErrors();
+  lastResult = calculateAllMetrics(metricData);
+  const statusTier = renderResults(lastResult, currentUnit, activeGoal);
+
+  // Sync water weight smoothly
+  const waterWeightEl = document.getElementById('waterWeight');
+  if (waterWeightEl && document.activeElement !== waterWeightEl) {
+    waterWeightEl.value = raw.weight;
+    updateWater();
+  }
+
+  // Update 3D Physique Visualizer
+  physique3d?.updateMetrics({
+    gender: lastResult.gender,
+    bmi: lastResult.bmi,
+    bodyfat: lastResult.bodyfat,
+    statusTier
+  });
+
+  if (saveToHistory) {
+    const updated = saveHistoryEntry(lastResult);
+    renderHistory(updated, handleDeleteHistory);
+    showToast(t('toastSaved'));
+  }
+}
+
+function handleDeleteHistory(id) {
+  const updated = deleteHistoryEntry(id);
+  renderHistory(updated, handleDeleteHistory);
+}
+
+function bindSliderPairs() {
+  const fields = ['age', 'height', 'weight', 'neck', 'waist', 'hip'];
+  fields.forEach((field) => {
+    const input = document.getElementById(field);
+    const range = document.getElementById(`${field}Range`);
+    const readout = document.getElementById(`${field}Readout`);
+    if (!input || !range) return;
+
+    const updateReadout = (val) => {
+      if (readout) readout.textContent = val;
+    };
+
+    range.addEventListener('input', () => {
+      input.value = range.value;
+      updateReadout(range.value);
+      runCalculation(false);
+    });
+
+    input.addEventListener('input', () => {
+      if (input.value !== '') {
+        range.value = input.value;
+        updateReadout(input.value);
+        runCalculation(false);
+      }
+    });
+  });
+}
+
+function update1RM() {
+  const weight = Number(document.getElementById('rmWeight').value);
+  const reps = Number(document.getElementById('rmReps').value);
+  const unitSuffix = currentUnit === 'imperial' ? 'lbs' : 'kg';
+
+  const { oneRm, zones } = calculate1RM(weight, reps);
+  document.getElementById('rmMainResult').textContent = `${oneRm.toFixed(1)} ${unitSuffix}`;
+
+  const table = document.getElementById('rmTable');
+  table.innerHTML = zones
+    .map(
+      (z) => `
+      <div class="rm-row">
+        <span class="rm-pct">${z.pct}% (${z.reps} reps • ${t(z.labelKey)})</span>
+        <span class="rm-load mono">${z.load.toFixed(1)} ${unitSuffix}</span>
+      </div>
+    `
+    )
+    .join('');
+}
+
+function updateWater() {
+  const rawWeight = Number(document.getElementById('waterWeight').value) || 70;
+  const weightKg = currentUnit === 'imperial' ? rawWeight / KG_TO_LBS : rawWeight;
+  const workoutMins = Number(document.getElementById('waterWorkout').value) || 0;
+  const climateBonus = Number(document.getElementById('waterClimate').value) || 0;
+
+  const { liters, glasses, fillPct } = calculateWaterIntake(
+    weightKg,
+    workoutMins,
+    climateBonus
+  );
+
+  document.getElementById('waterLiters').textContent = `${liters.toFixed(2)} L`;
+  document.getElementById('waterGlasses').textContent = `~${glasses}`;
+  document.getElementById('waterBarFill').style.width = `${fillPct}%`;
+}
+
+function initScrollRevealAndProgress() {
+  const progressBar = document.getElementById('scrollProgress');
+  window.addEventListener(
+    'scroll',
+    () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+    },
+    { passive: true }
+  );
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+}
+
+function initFaqAccordion() {
+  document.querySelectorAll('.faq-question').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const isOpen = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      answer.style.maxHeight = isOpen ? `${answer.scrollHeight}px` : '0px';
+    });
+  });
+}
+
+function initModal() {
+  const modal = document.getElementById('guideModal');
+  const openBtn = document.getElementById('openGuideBtn');
+  const closeBtn = document.getElementById('closeGuideBtn');
+
+  const closeModal = () => {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  openBtn?.addEventListener('click', () => {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+}
+
+function initMobileNav() {
+  const btn = document.getElementById('mobileMenuBtn');
+  const menu = document.getElementById('navMenu');
+  if (!btn || !menu) return;
+
+  btn.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+
+  menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const savedTheme =
-    localStorage.getItem('gymcalc-theme') || 'light';
+  // Initialize 3D Scenes
+  hero3d = new Hero3DScene(
+    document.getElementById('hero3dCanvas'),
+    document.getElementById('hero3dStage'),
+    document.getElementById('hero3dFallback')
+  );
+  physique3d = new Physique3DScene(
+    document.getElementById('physique3dCanvas'),
+    document.getElementById('physique3dStage')
+  );
 
+  // Theme & Language
+  const savedTheme = localStorage.getItem('gymcalc-theme') || 'dark';
   applyTheme(savedTheme);
-  applyLanguage(currentLanguage);
+  setLanguage(getLanguage());
+  if (currentUnit === 'imperial') {
+    currentUnit = 'metric';
+    convertInputsToUnit('imperial');
+  }
+  applyTranslations();
 
+  // Controls
   document.getElementById('themeToggle').addEventListener('click', () => {
-    const nextTheme =
-      document.documentElement.dataset.theme === 'dark'
-        ? 'light'
-        : 'dark';
-
-    applyTheme(nextTheme);
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
   });
 
   document.getElementById('languageToggle').addEventListener('click', () => {
-    applyLanguage(currentLanguage === 'id' ? 'en' : 'id');
+    setLanguage(getLanguage() === 'id' ? 'en' : 'id');
+    applyTranslations();
   });
 
-  document.getElementById('calculateBtn').addEventListener('click', () => {
-    const data = {
-      gender: document.getElementById('gender').value,
-      age: Number(document.getElementById('age').value),
-      height: Number(document.getElementById('height').value),
-      weight: Number(document.getElementById('weight').value),
-      neck: Number(document.getElementById('neck').value),
-      waist: Number(document.getElementById('waist').value),
-      activity: Number(document.getElementById('activity').value)
-    };
+  document.getElementById('unitToggle').addEventListener('click', () => {
+    convertInputsToUnit(currentUnit === 'metric' ? 'imperial' : 'metric');
+  });
 
-    const validate = validation(data);
+  // Gender & Activity
+  document.querySelectorAll('input[name="gender"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      syncGenderField();
+      runCalculation(false);
+    });
+  });
 
-    if (!validate.success) {
-      alert(getTranslation(validate.messageKey));
-      return;
+  document.getElementById('activity').addEventListener('change', () => {
+    runCalculation(false);
+  });
+
+  // Form submit & Reset
+  document.getElementById('calculatorForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    runCalculation(true);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('genderMale').checked = true;
+    syncGenderField();
+    document.getElementById('age').value = 24;
+    document.getElementById('ageRange').value = 24;
+    document.getElementById('ageReadout').textContent = '24';
+
+    const cfg = FIELD_CONFIG[currentUnit];
+    for (const [field, conf] of Object.entries(cfg)) {
+      document.getElementById(field).value = conf.def;
+      document.getElementById(`${field}Range`).value = conf.def;
+      document.getElementById(`${field}Readout`).textContent = String(conf.def);
     }
 
-    lastResult = calculator(data);
-    ui(lastResult);
+    document.getElementById('activity').value = '1.55';
+    clearValidationErrors();
+    runCalculation(false);
+    showToast(t('toastReset'));
   });
+
+  // Goal Planner Tabs
+  document.querySelectorAll('.goal-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.goal-tab').forEach((btn) => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      activeGoal = tab.dataset.goal;
+      if (lastResult) renderGoalPlan(lastResult, activeGoal);
+    });
+  });
+
+  // Copy & Export PNG
+  document.getElementById('copyResultBtn').addEventListener('click', async () => {
+    if (!lastResult) return;
+    try {
+      await navigator.clipboard.writeText(buildCopyText(lastResult, activeGoal));
+      showToast(t('toastCopied'));
+    } catch {
+      showToast('Clipboard blocked', true);
+    }
+  });
+
+  document.getElementById('exportPngBtn').addEventListener('click', () => {
+    if (!lastResult) return;
+    exportResultAsPNG(lastResult, activeGoal);
+    showToast(t('toastExported'));
+  });
+
+  // Clear History
+  document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+    clearHistory();
+    renderHistory([], handleDeleteHistory);
+    showToast(t('toastHistoryCleared'));
+  });
+
+  // 1RM & Water Listeners
+  ['rmExercise', 'rmWeight', 'rmReps'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', update1RM);
+  });
+  ['waterWeight', 'waterWorkout', 'waterClimate'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', updateWater);
+  });
+
+  // Init interactive helpers
+  bindSliderPairs();
+  syncGenderField();
+  initScrollRevealAndProgress();
+  initFaqAccordion();
+  initModal();
+  initMobileNav();
+  initTiltCards();
+
+  // Initial live calculation
+  runCalculation(false);
+  update1RM();
+  updateWater();
+  renderHistory(getHistory(), handleDeleteHistory);
 });

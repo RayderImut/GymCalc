@@ -1,4 +1,4 @@
-import { getLanguage, setLanguage, t } from './i18n.js';
+import { getLanguage, setLanguage, t } from './i18n.js?v=2.2';
 import { validateBodyData } from './validation.js';
 import {
   calculateAllMetrics,
@@ -7,6 +7,7 @@ import {
   CM_TO_IN
 } from './calculator.js';
 import { calculate1RM, calculateWaterIntake } from './gymtools.js';
+import { MUSCLE_GROUPS } from './exercises.js?v=2.2';
 import {
   getHistory,
   saveHistoryEntry,
@@ -14,7 +15,7 @@ import {
   clearHistory,
   buildCopyText,
   exportResultAsPNG
-} from './history.js';
+} from './history.js?v=2.2';
 import {
   showToast,
   clearValidationErrors,
@@ -23,8 +24,8 @@ import {
   renderGoalPlan,
   renderHistory,
   initTiltCards
-} from './ui.js';
-import { Hero3DScene, Physique3DScene } from './scene3d.js';
+} from './ui.js?v=2.2';
+import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.2';
 
 const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -168,6 +169,7 @@ function applyTranslations() {
     renderResults(lastResult, currentUnit, activeGoal);
   }
   renderHistory(getHistory(), handleDeleteHistory);
+  populateMuscleSelect(true);
   update1RM();
 }
 
@@ -247,7 +249,104 @@ function bindSliderPairs() {
   });
 }
 
+function populateMuscleSelect(preserveSelection = false) {
+  const muscleEl = document.getElementById('rmMuscle');
+  if (!muscleEl) return;
+  const lang = getLanguage();
+  const prevMuscle = preserveSelection ? muscleEl.value : null;
+
+  muscleEl.innerHTML = '';
+  const groupsByCat = new Map();
+  for (const m of MUSCLE_GROUPS) {
+    const catName = m.category[lang] || m.category.id;
+    if (!groupsByCat.has(catName)) groupsByCat.set(catName, []);
+    groupsByCat.get(catName).push(m);
+  }
+
+  for (const [catName, items] of groupsByCat.entries()) {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = catName;
+    for (const m of items) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.label[lang] || m.label.id;
+      optgroup.appendChild(opt);
+    }
+    muscleEl.appendChild(optgroup);
+  }
+
+  if (prevMuscle && MUSCLE_GROUPS.some((m) => m.id === prevMuscle)) {
+    muscleEl.value = prevMuscle;
+  } else {
+    muscleEl.value = MUSCLE_GROUPS[0].id;
+  }
+
+  populateExerciseSelect(preserveSelection);
+}
+
+function populateExerciseSelect(preserveSelection = false) {
+  const muscleEl = document.getElementById('rmMuscle');
+  const exEl = document.getElementById('rmExercise');
+  if (!muscleEl || !exEl) return;
+
+  const prevEx = preserveSelection ? exEl.value : null;
+  const group = MUSCLE_GROUPS.find((m) => m.id === muscleEl.value) || MUSCLE_GROUPS[0];
+
+  exEl.innerHTML = '';
+  for (const ex of group.exercises) {
+    const opt = document.createElement('option');
+    opt.value = ex.name;
+    opt.textContent = ex.name;
+    exEl.appendChild(opt);
+  }
+
+  if (prevEx && group.exercises.some((e) => e.name === prevEx)) {
+    exEl.value = prevEx;
+  }
+
+  populateEquipmentSelect(preserveSelection);
+}
+
+function populateEquipmentSelect(preserveSelection = false) {
+  const muscleEl = document.getElementById('rmMuscle');
+  const exEl = document.getElementById('rmExercise');
+  const eqEl = document.getElementById('rmEquipment');
+  if (!muscleEl || !exEl || !eqEl) return;
+
+  const prevEq = preserveSelection ? eqEl.value : null;
+  const group = MUSCLE_GROUPS.find((m) => m.id === muscleEl.value) || MUSCLE_GROUPS[0];
+  const exercise = group.exercises.find((e) => e.name === exEl.value) || group.exercises[0];
+
+  eqEl.innerHTML = '';
+  for (const eq of exercise.equipment) {
+    const opt = document.createElement('option');
+    opt.value = eq;
+    opt.textContent = eq;
+    eqEl.appendChild(opt);
+  }
+
+  if (prevEq && exercise.equipment.includes(prevEq)) {
+    eqEl.value = prevEq;
+  }
+
+  updateRmSelectionBadge();
+}
+
+function updateRmSelectionBadge() {
+  const muscleEl = document.getElementById('rmMuscle');
+  const exEl = document.getElementById('rmExercise');
+  const eqEl = document.getElementById('rmEquipment');
+  const textEl = document.getElementById('rmSelectionText');
+  if (!muscleEl || !exEl || !eqEl || !textEl) return;
+
+  const lang = getLanguage();
+  const group = MUSCLE_GROUPS.find((m) => m.id === muscleEl.value) || MUSCLE_GROUPS[0];
+  const shortMuscle = (group.label[lang] || group.label.id).split(' (')[0];
+  textEl.textContent = `${shortMuscle} • ${exEl.value} • ${eqEl.value}`;
+}
+
 function update1RM() {
+  updateRmSelectionBadge();
   const weight = Number(document.getElementById('rmWeight').value);
   const reps = Number(document.getElementById('rmReps').value);
   const unitSuffix = currentUnit === 'imperial' ? 'lbs' : 'kg';
@@ -479,8 +578,18 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast(t('toastHistoryCleared'));
   });
 
-  // 1RM & Water Listeners
-  ['rmExercise', 'rmWeight', 'rmReps'].forEach((id) => {
+  // 1RM 3-Tier Cascading & Weight/Reps Listeners
+  populateMuscleSelect(false);
+  document.getElementById('rmMuscle').addEventListener('change', () => {
+    populateExerciseSelect(false);
+    update1RM();
+  });
+  document.getElementById('rmExercise').addEventListener('change', () => {
+    populateEquipmentSelect(false);
+    update1RM();
+  });
+  document.getElementById('rmEquipment').addEventListener('change', update1RM);
+  ['rmWeight', 'rmReps'].forEach((id) => {
     document.getElementById(id).addEventListener('input', update1RM);
   });
   ['waterWeight', 'waterWorkout', 'waterClimate'].forEach((id) => {

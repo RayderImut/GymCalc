@@ -34,9 +34,9 @@
   />
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/variables.css" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/variables.css?v=2.2" />
+  <link rel="stylesheet" href="css/style.css?v=2.2" />
+  <link rel="stylesheet" href="css/responsive.css?v=2.2" />
 
   <!-- Three.js Import Map (zero build step, works directly on GitHub Pages) -->
   <script type="importmap">
@@ -609,14 +609,27 @@
             </div>
 
             <div class="tool-form">
+              <!-- Bilah 1: Otot yang Dilatih -->
               <div class="input-group">
-                <label for="rmExercise" data-i18n="rmExerciseLabel">Gerakan Latihan</label>
-                <select id="rmExercise">
-                  <option value="Bench Press">Bench Press</option>
-                  <option value="Back Squat">Back Squat</option>
-                  <option value="Deadlift">Deadlift</option>
-                  <option value="Overhead Press">Overhead Press</option>
-                </select>
+                <label for="rmMuscle" data-i18n="rmMuscleLabel">1. Otot yang Dilatih</label>
+                <select id="rmMuscle"></select>
+              </div>
+
+              <!-- Bilah 2: Gerakan Latihan (dinamis sesuai otot) -->
+              <div class="input-group">
+                <label for="rmExercise" data-i18n="rmExerciseLabel">2. Gerakan Latihan</label>
+                <select id="rmExercise"></select>
+              </div>
+
+              <!-- Bilah 3: Alat Gym yang Digunakan (dinamis sesuai gerakan) -->
+              <div class="input-group">
+                <label for="rmEquipment" data-i18n="rmEquipmentLabel">3. Alat Gym yang Digunakan</label>
+                <select id="rmEquipment"></select>
+              </div>
+
+              <div class="rm-selection-pill" id="rmSelectionPill">
+                <span class="rm-sel-dot" aria-hidden="true"></span>
+                <span id="rmSelectionText">Dada • Flat Bench Press • Barbell</span>
               </div>
 
               <div class="input-grid-2">
@@ -875,6 +888,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- App ES Module -->
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2.2"></script>
 </body>
 </html>

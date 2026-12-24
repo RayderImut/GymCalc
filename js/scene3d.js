@@ -114,51 +114,51 @@ export class Hero3DScene {
     this.plateMat = plateMat;
     this.chromeMat = chromeMat;
 
-    // Central bar
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 28), chromeMat);
+    // Central bar (compact & athletic proportion)
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.55, 28), chromeMat);
     bar.rotation.z = Math.PI / 2;
     this.dumbbell.add(bar);
 
     // Knurled center grip sleeve
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 1.35, 28), gripMat);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.96, 28), gripMat);
     grip.rotation.z = Math.PI / 2;
     this.dumbbell.add(grip);
 
-    // Weight plates on both sides
+    // Weight plates on both sides (shortened compact spacing)
     [-1, 1].forEach((side) => {
       // Inner collar ring (glowing emerald)
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 24), emeraldMat);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 24), emeraldMat);
       collar.rotation.z = Math.PI / 2;
-      collar.position.x = side * 0.86;
+      collar.position.x = side * 0.62;
       this.dumbbell.add(collar);
 
-      // Large inner hex-style plate (12-sided chamfered look)
-      const plateLarge = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.34, 8), plateMat);
+      // Large inner hex-style plate
+      const plateLarge = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.28, 8), plateMat);
       plateLarge.rotation.z = Math.PI / 2;
-      plateLarge.position.x = side * 1.15;
+      plateLarge.position.x = side * 0.85;
       this.dumbbell.add(plateLarge);
 
       // Accent ring between plates
-      const midRing = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.035, 16, 40), emeraldMat);
+      const midRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.03, 16, 40), emeraldMat);
       midRing.rotation.y = Math.PI / 2;
-      midRing.position.x = side * 1.33;
+      midRing.position.x = side * 1.0;
       this.dumbbell.add(midRing);
 
       // Medium outer plate
-      const plateMed = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.28, 8), plateMat);
+      const plateMed = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 8), plateMat);
       plateMed.rotation.z = Math.PI / 2;
-      plateMed.position.x = side * 1.48;
+      plateMed.position.x = side * 1.13;
       this.dumbbell.add(plateMed);
 
       // Small end cap + amber glow ring
-      const endCap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.16, 8), chromeMat);
+      const endCap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.46, 0.13, 8), chromeMat);
       endCap.rotation.z = Math.PI / 2;
-      endCap.position.x = side * 1.69;
+      endCap.position.x = side * 1.29;
       this.dumbbell.add(endCap);
 
-      const endRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 14, 32), amberMat);
+      const endRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.026, 14, 32), amberMat);
       endRing.rotation.y = Math.PI / 2;
-      endRing.position.x = side * 1.78;
+      endRing.position.x = side * 1.36;
       this.dumbbell.add(endRing);
     });
 
@@ -170,14 +170,14 @@ export class Hero3DScene {
     this.ringGroup = new THREE.Group();
 
     const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.15, 0.018, 16, 90),
+      new THREE.TorusGeometry(1.72, 0.016, 16, 90),
       new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.45 })
     );
     ring1.rotation.x = Math.PI / 2.6;
     ring1.rotation.y = 0.3;
 
     const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.48, 0.014, 16, 90),
+      new THREE.TorusGeometry(2.0, 0.013, 16, 90),
       new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.35 })
     );
     ring2.rotation.x = Math.PI / 1.7;
@@ -188,10 +188,10 @@ export class Hero3DScene {
   }
 
   buildParticles() {
-    const count = 75;
+    const count = 65;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const r = 2.1 + Math.random() * 2.2;
+      const r = 1.75 + Math.random() * 1.75;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -203,7 +203,7 @@ export class Hero3DScene {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
       color: 0x34d399,
-      size: 0.055,
+      size: 0.05,
       transparent: true,
       opacity: 0.65
     });
@@ -265,11 +265,20 @@ export class Hero3DScene {
 
   resize() {
     if (!this.renderer) return;
-    const width = this.container.clientWidth || 400;
-    const height = this.container.clientHeight || 380;
-    this.camera.aspect = width / height;
+    const width = Math.max(1, this.container.clientWidth || 320);
+    const height = Math.max(1, this.container.clientHeight || 260);
+    const aspect = width / height;
+
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+
+    // Synchronize scale & camera distance for every mobile/desktop screen
+    const isMobile = width < 480;
+    const responsiveScale = isMobile ? Math.max(0.72, Math.min(0.9, width / 440)) : 1;
+    this.dumbbell.scale.setScalar(responsiveScale);
+    this.ringGroup.scale.setScalar(responsiveScale);
+    this.baseCameraZ = aspect < 1.15 ? 6.4 : 5.7;
   }
 
   observeVisibility() {
@@ -290,19 +299,19 @@ export class Hero3DScene {
     const reduced = prefersReducedMotion();
 
     if (!reduced) {
-      // Smooth idle float + mouse parallax + scroll-driven rotation & zoom
       const targetY = -0.45 + elapsed * 0.45 + this.mouseX * 0.45 + this.dragRotY + this.scrollProgress * 1.4;
       const targetX = 0.22 + this.mouseY * 0.3 + this.dragRotX + this.scrollProgress * 0.35;
 
       this.dumbbell.rotation.y += (targetY - this.dumbbell.rotation.y) * 0.08;
       this.dumbbell.rotation.x += (targetX - this.dumbbell.rotation.x) * 0.08;
-      this.dumbbell.position.y = Math.sin(elapsed * 1.5) * 0.12 - this.scrollProgress * 0.25;
+      this.dumbbell.position.y = Math.sin(elapsed * 1.5) * 0.1 - this.scrollProgress * 0.2;
 
       this.ringGroup.rotation.z = elapsed * 0.22 + this.scrollProgress * 0.8;
       this.ringGroup.rotation.y = -elapsed * 0.16;
       this.particles.rotation.y = elapsed * 0.08;
 
-      this.camera.position.z = 6.2 - Math.min(0.8, this.scrollProgress * 0.65);
+      const baseZ = this.baseCameraZ || 5.8;
+      this.camera.position.z = baseZ - Math.min(0.65, this.scrollProgress * 0.5);
     }
 
     this.renderer.render(this.scene, this.camera);

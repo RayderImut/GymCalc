@@ -1,3 +1,16 @@
+/* Prevent any grid child from expanding beyond viewport */
+.hero-left,
+.hero-right,
+.calculator-form,
+.result-dashboard,
+.tool-card,
+.result-card,
+.physique-card,
+.goal-planner,
+.history-panel {
+  min-width: 0;
+}
+
 @media (max-width: 1080px) {
   .hero-content,
   .calculator-wrapper,
@@ -14,25 +27,49 @@
   }
 
   .hero-3d-stage {
-    max-width: 640px;
+    max-width: 600px;
     margin: 0 auto;
-    min-height: 360px;
+    min-height: 340px;
   }
 }
 
 @media (max-width: 820px) {
+  .nav-wrapper {
+    min-height: 64px;
+    gap: 10px;
+  }
+
+  .logo {
+    font-size: 1.2rem;
+    gap: 8px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .logo-mark svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .mobile-menu-btn {
     display: inline-flex;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
   }
 
   .nav-menu {
     position: fixed;
-    top: 76px;
+    top: 64px;
     left: 0;
     right: 0;
     background: var(--surface-solid);
     border-bottom: 1px solid var(--border);
-    padding: 18px 24px 24px;
+    padding: 16px 20px 22px;
     transform: translateY(-130%);
     opacity: 0;
     pointer-events: none;
@@ -49,11 +86,26 @@
   .nav-links {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: 14px;
   }
 
   .nav-links a {
-    font-size: 1rem;
+    font-size: 0.96rem;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .control-btn {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .unit-badge {
+    font-size: 0.7rem;
   }
 
   #themeText {
@@ -67,62 +119,372 @@
 }
 
 @media (max-width: 640px) {
-  section {
-    padding: 64px 0;
+  html {
+    scroll-padding-top: 68px;
   }
 
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  section {
+    padding: 48px 0;
+  }
+
+  .section-title {
+    margin: 0 auto 30px;
+  }
+
+  .section-title h2 {
+    font-size: 1.55rem;
+    margin-bottom: 8px;
+  }
+
+  .section-title p {
+    font-size: 0.9rem;
+  }
+
+  /* Hero Mobile Sizing */
   .hero {
     min-height: auto;
-    padding: 36px 0 60px;
+    padding: 24px 0 48px;
   }
 
+  .hero-content {
+    gap: 28px;
+  }
+
+  .eyebrow {
+    font-size: 0.74rem;
+    padding: 5px 11px;
+    margin-bottom: 14px;
+  }
+
+  .hero-left h1 {
+    font-size: clamp(1.85rem, 7.6vw, 2.35rem);
+    margin-bottom: 14px;
+  }
+
+  .hero-subtitle {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
+
+  .hero-cta-group {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .hero-cta-group .btn-primary,
+  .hero-cta-group .btn-secondary {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
+  .hero-trust-row {
+    gap: 8px;
+  }
+
+  .trust-pill {
+    font-size: 0.72rem;
+    padding: 5px 9px;
+  }
+
+  .hero-3d-stage {
+    min-height: 280px;
+    aspect-ratio: 4 / 3.5;
+    border-radius: 20px;
+  }
+
+  .stage-badge.top-left {
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+    font-size: 0.68rem;
+  }
+
+  .floating-metrics {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .float-metric {
+    padding: 7px 8px;
+    border-radius: 10px;
+  }
+
+  .fm-label {
+    font-size: 0.64rem;
+  }
+
+  .fm-val {
+    font-size: 0.85rem;
+  }
+
+  /* Grids & Cards */
   .feature-grid,
   .formula-grid,
   .input-grid-2,
   .mini-metrics-row,
   .guide-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .guide-diagram {
-    max-width: 180px;
-    margin: 0 auto;
+  .feature-card,
+  .formula-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+  }
+
+  .feature-card h3 {
+    font-size: 1.05rem;
+  }
+
+  .feature-card p {
+    font-size: 0.86rem;
+  }
+
+  /* Calculator Mobile Sizing */
+  .calculator-wrapper {
+    gap: 18px;
   }
 
   .calculator-form,
   .result-dashboard,
   .tool-card,
   .history-panel {
-    padding: 20px;
+    padding: 16px;
+    border-radius: 16px;
   }
 
-  .floating-metrics {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+  .form-header {
+    margin-bottom: 16px;
   }
 
-  .float-metric {
-    padding: 8px 10px;
+  .form-header h3 {
+    font-size: 1.1rem;
   }
 
-  .fm-val {
+  .guide-trigger {
+    font-size: 0.74rem;
+    padding: 5px 10px;
+  }
+
+  .input-group {
+    margin-bottom: 14px;
+  }
+
+  .input-group label {
+    font-size: 0.82rem;
+  }
+
+  .input-group input[type="number"],
+  .input-group select {
+    min-height: 42px;
+    padding: 0 12px;
     font-size: 0.9rem;
   }
 
-  .rm-table {
-    grid-template-columns: 1fr;
-  }
-
-  .result-actions {
-    flex-direction: column;
+  .seg-option {
+    min-height: 38px;
+    font-size: 0.86rem;
   }
 
   .form-actions {
     grid-template-columns: 1fr;
   }
 
-  .control-btn {
-    padding: 0 10px;
+  /* 3D Physique & Gauges Mobile Sizing */
+  .physique-card {
+    padding: 12px;
+  }
+
+  .physique-header h3 {
+    font-size: 0.96rem;
+  }
+
+  .physique-stage {
+    height: 190px;
+  }
+
+  .result-grid {
+    gap: 10px;
+  }
+
+  .result-card {
+    padding: 12px 10px;
+    border-radius: 14px;
+  }
+
+  .gauge-wrap {
+    width: 86px;
+    height: 86px;
+    margin-bottom: 4px;
+  }
+
+  .metric-label {
+    font-size: 0.65rem;
+  }
+
+  .result-value {
+    font-size: 1.18rem;
+  }
+
+  .stat-card .result-value {
+    font-size: 1.42rem;
+  }
+
+  .result-status,
+  .result-sub {
     font-size: 0.76rem;
+  }
+
+  /* Goal Planner Mobile */
+  .goal-planner {
+    padding: 14px;
+  }
+
+  .goal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .goal-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .goal-tab {
+    padding: 6px 6px;
+    font-size: 0.76rem;
+    text-align: center;
+  }
+
+  .goal-calorie-banner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .goal-cal-value {
+    font-size: 1.15rem;
+  }
+
+  .health-summary {
+    padding: 14px;
+  }
+
+  .health-summary h3 {
+    font-size: 1.05rem;
+  }
+
+  .health-summary p {
+    font-size: 0.84rem;
+  }
+
+  .result-actions {
+    flex-direction: column;
+  }
+
+  /* History Mobile */
+  .history-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .history-list {
+    grid-template-columns: 1fr;
+  }
+
+  /* Extra Tools Mobile */
+  .tool-head h3 {
+    font-size: 1.05rem;
+  }
+
+  .tool-head p {
+    font-size: 0.82rem;
+  }
+
+  .rm-highlight {
+    padding: 12px 14px;
+  }
+
+  .rm-highlight strong {
+    font-size: 1.3rem;
+  }
+
+  .rm-table {
+    grid-template-columns: 1fr;
+  }
+
+  .rm-row {
+    font-size: 0.78rem;
+    gap: 8px;
+  }
+
+  .water-numbers strong {
+    font-size: 1.4rem;
+  }
+
+  .water-glasses strong {
+    font-size: 1.08rem;
+  }
+
+  /* FAQ & Modal Mobile */
+  .faq-question {
+    padding: 14px 16px;
+    font-size: 0.9rem;
+  }
+
+  .faq-answer p {
+    padding: 0 16px 14px;
+    font-size: 0.85rem;
+  }
+
+  .modal-card {
+    padding: 18px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .guide-diagram {
+    max-width: 140px;
+    margin: 0 auto;
+  }
+
+  .toast-container {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .logo-text {
+    font-size: 1.05rem;
+  }
+
+  .control-btn {
+    padding: 0 7px;
+    font-size: 0.7rem;
+  }
+
+  .control-btn .btn-icon {
+    display: none;
   }
 }

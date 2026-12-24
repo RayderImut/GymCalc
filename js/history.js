@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=2.6';
+import { t } from './i18n.js?v=2.7';
 
 const HISTORY_KEY = 'gymcalc-history-v2';
 const MAX_ITEMS = 10;

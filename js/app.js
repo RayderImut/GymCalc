@@ -1,4 +1,4 @@
-import { getLanguage, setLanguage, t } from './i18n.js?v=2.6';
+import { getLanguage, setLanguage, t } from './i18n.js?v=2.7';
 import { validateBodyData } from './validation.js';
 import {
   calculateAllMetrics,
@@ -11,7 +11,7 @@ import {
   MUSCLE_GROUPS,
   getEquipmentGuide,
   getTutorialLinks
-} from './exercises.js?v=2.6';
+} from './exercises.js?v=2.7';
 import {
   getHistory,
   saveHistoryEntry,
@@ -19,7 +19,7 @@ import {
   clearHistory,
   buildCopyText,
   exportResultAsPNG
-} from './history.js?v=2.6';
+} from './history.js?v=2.7';
 import {
   showToast,
   clearValidationErrors,
@@ -28,8 +28,8 @@ import {
   renderGoalPlan,
   renderHistory,
   initTiltCards
-} from './ui.js?v=2.6';
-import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.6';
+} from './ui.js?v=2.7';
+import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.7';
 
 const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -74,12 +74,31 @@ function readRawFormData() {
   };
 }
 
-function applyTheme(theme) {
+function getThemeByLocalClock() {
+  const hour = new Date().getHours();
+  return hour >= 6 && hour < 18 ? 'light' : 'dark';
+}
+
+function applyTheme(theme, isManual = false) {
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem('gymcalc-theme', theme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', theme === 'light' ? '#f4f7fb' : '#070b14');
+  }
+  if (isManual) {
+    sessionStorage.setItem('gymcalc-theme-manual', theme);
+  }
   updateThemeButton();
   hero3d?.setTheme(theme);
   physique3d?.setTheme(theme);
+}
+
+function syncThemeWithClock() {
+  if (sessionStorage.getItem('gymcalc-theme-manual')) return;
+  const target = getThemeByLocalClock();
+  if (document.documentElement.dataset.theme !== target) {
+    applyTheme(target, false);
+  }
 }
 
 function updateThemeButton() {
@@ -500,9 +519,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('physique3dStage')
   );
 
-  // Theme & Language
-  const savedTheme = localStorage.getItem('gymcalc-theme') || 'dark';
-  applyTheme(savedTheme);
+  // Theme (auto-synced to device's real local clock: 06:00–17:59 Light, 18:00–05:59 Dark)
+  const manualSessionTheme = sessionStorage.getItem('gymcalc-theme-manual');
+  const initialTheme =
+    manualSessionTheme === 'light' || manualSessionTheme === 'dark'
+      ? manualSessionTheme
+      : getThemeByLocalClock();
+  applyTheme(initialTheme, false);
+
+  // Re-check local clock every minute and whenever the user returns to the browser tab
+  setInterval(syncThemeWithClock, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncThemeWithClock();
+  });
+
   setLanguage(getLanguage());
   if (currentUnit === 'imperial') {
     currentUnit = 'metric';
@@ -513,7 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Controls
   document.getElementById('themeToggle').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
+    applyTheme(next, true);
   });
 
   document.getElementById('languageToggle').addEventListener('click', () => {

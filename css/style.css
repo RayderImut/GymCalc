@@ -1199,8 +1199,43 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .result-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.export-control-group {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.export-select {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: border-color var(--transition);
+}
+
+.export-select:focus,
+.export-select:hover {
+  border-color: var(--primary);
+}
+
+.export-control-group .btn-outline {
+  min-width: 0;
+  padding: 0 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
 }
 
 /* Local History Panel */

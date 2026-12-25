@@ -397,7 +397,7 @@
   }
 
   .result-actions {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
   /* History Mobile */

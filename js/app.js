@@ -1,4 +1,4 @@
-import { getLanguage, setLanguage, t } from './i18n.js?v=2.8';
+import { getLanguage, setLanguage, t } from './i18n.js?v=2.9';
 import { validateBodyData } from './validation.js';
 import {
   calculateAllMetrics,
@@ -11,15 +11,17 @@ import {
   MUSCLE_GROUPS,
   getEquipmentGuide,
   getTutorialLinks
-} from './exercises.js?v=2.8';
+} from './exercises.js?v=2.9';
 import {
   getHistory,
   saveHistoryEntry,
   deleteHistoryEntry,
   clearHistory,
-  buildCopyText,
-  exportResultAsPNG
-} from './history.js?v=2.8';
+  exportResultAsImage,
+  downloadResultAsPDF,
+  downloadResultAsWord,
+  downloadResultAsTxt
+} from './history.js?v=2.9';
 import {
   showToast,
   clearValidationErrors,
@@ -28,8 +30,8 @@ import {
   renderGoalPlan,
   renderHistory,
   initTiltCards
-} from './ui.js?v=2.8';
-import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.8';
+} from './ui.js?v=2.9';
+import { Hero3DScene, Physique3DScene } from './scene3d.js?v=2.9';
 
 const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -607,21 +609,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Copy & Export PNG
-  document.getElementById('copyResultBtn').addEventListener('click', async () => {
+  // Export Image (PNG / JPG) & Download File (PDF / Word / TXT)
+  document.getElementById('exportImageBtn').addEventListener('click', () => {
     if (!lastResult) return;
-    try {
-      await navigator.clipboard.writeText(buildCopyText(lastResult, activeGoal));
-      showToast(t('toastCopied'));
-    } catch {
-      showToast('Clipboard blocked', true);
-    }
+    const fmt = document.getElementById('imageFormat')?.value || 'png';
+    exportResultAsImage(lastResult, activeGoal, fmt);
+    showToast(t(fmt === 'jpg' ? 'toastExportedJpg' : 'toastExportedPng'));
   });
 
-  document.getElementById('exportPngBtn').addEventListener('click', () => {
+  document.getElementById('downloadFileBtn').addEventListener('click', () => {
     if (!lastResult) return;
-    exportResultAsPNG(lastResult, activeGoal);
-    showToast(t('toastExported'));
+    const fmt = document.getElementById('docFormat')?.value || 'pdf';
+    if (fmt === 'doc') {
+      downloadResultAsWord(lastResult, activeGoal);
+      showToast(t('toastDownloadedDoc'));
+    } else if (fmt === 'txt') {
+      downloadResultAsTxt(lastResult, activeGoal);
+      showToast(t('toastDownloadedTxt'));
+    } else {
+      downloadResultAsPDF(lastResult, activeGoal);
+      showToast(t('toastDownloadedPdf'));
+    }
   });
 
   // Clear History

@@ -500,32 +500,33 @@ export class Physique3DScene {
   }
 
   setupLights() {
-    // Low ambient so sculpted shadows & body contours stay crisp and three-dimensional
-    this.ambient = new THREE.AmbientLight(0xdce6f2, 0.34);
+    // Controlled studio lighting so the pure white sculpture shows crisp muscle shadows & never looks flat
+    this.ambient = new THREE.AmbientLight(0xdbe4f0, 0.24);
     this.scene.add(this.ambient);
 
-    this.hemi = new THREE.HemisphereLight(0xf8efe6, 0x162032, 0.38);
+    // Cool slate ground bounce creates crisp underside shadows on white matte forms
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.42);
     this.scene.add(this.hemi);
 
-    // Primary front-side Directional Light to carve crisp chest, abs, waist & hip contours
-    this.keyLight = new THREE.DirectionalLight(0xfff1e0, 2.55);
-    this.keyLight.position.set(3.2, 4.2, 3.8);
+    // Primary front-side studio key light for sculpted chest, waist, abs & hip shadows
+    this.keyLight = new THREE.DirectionalLight(0xffffff, 2.25);
+    this.keyLight.position.set(3.4, 4.4, 3.6);
     this.scene.add(this.keyLight);
 
-    // Subtle cool-neutral fill on opposite side so shadows keep detail without washing out
-    this.fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.55);
-    this.fillLight.position.set(-3.4, 1.5, 2.2);
+    // Subtle cool side-fill to keep shadow side readable with depth
+    this.fillLight = new THREE.DirectionalLight(0x94a3b8, 0.52);
+    this.fillLight.position.set(-3.6, 1.4, 2.0);
     this.scene.add(this.fillLight);
 
-    // Strong Back Rim Light to separate the entire human silhouette sharply from the background
-    this.rimLight = new THREE.DirectionalLight(0x34d399, 2.0);
-    this.rimLight.position.set(-1.6, 2.8, -4.5);
+    // Crisp Back Rim Light to outline the white sculpture sharply against both dark & light backgrounds
+    this.rimLight = new THREE.DirectionalLight(0x34d399, 1.85);
+    this.rimLight.position.set(-1.8, 3.0, -4.6);
     this.scene.add(this.rimLight);
   }
 
   /**
-   * Generates procedural subtle matte skin micro-grain color & bump textures
-   * so the 3D human figure feels organic and sculpted rather than flat plastic.
+   * Generates subtle fine matte studio-plaster/porcelain micro-grain bump texture
+   * for the clean white modern studio sculpture finish.
    */
   createAnatomicalTextures() {
     const size = 256;
@@ -535,9 +536,9 @@ export class Physique3DScene {
     colorCanvas.height = size;
     const cCtx = colorCanvas.getContext('2d');
     const grad = cCtx.createLinearGradient(0, 0, 0, size);
-    grad.addColorStop(0, '#dfb090');
-    grad.addColorStop(0.5, '#d39d7b');
-    grad.addColorStop(1, '#c68d6b');
+    grad.addColorStop(0, '#f8fafc');
+    grad.addColorStop(0.5, '#f1f5f9');
+    grad.addColorStop(1, '#e6ecf2');
     cCtx.fillStyle = grad;
     cCtx.fillRect(0, 0, size, size);
 
@@ -546,26 +547,20 @@ export class Physique3DScene {
     bumpCanvas.height = size;
     const bCtx = bumpCanvas.getContext('2d');
     const bImg = bCtx.createImageData(size, size);
-    const cImg = cCtx.getImageData(0, 0, size, size);
 
     for (let i = 0; i < bImg.data.length; i += 4) {
-      const grain = (Math.random() - 0.5) * 24;
-      const bVal = Math.max(0, Math.min(255, 128 + grain * 1.4));
+      const grain = (Math.random() - 0.5) * 18;
+      const bVal = Math.max(0, Math.min(255, 128 + grain));
       bImg.data[i] = bVal;
       bImg.data[i + 1] = bVal;
       bImg.data[i + 2] = bVal;
       bImg.data[i + 3] = 255;
-
-      cImg.data[i] = Math.max(0, Math.min(255, cImg.data[i] + grain * 0.3));
-      cImg.data[i + 1] = Math.max(0, Math.min(255, cImg.data[i + 1] + grain * 0.22));
-      cImg.data[i + 2] = Math.max(0, Math.min(255, cImg.data[i + 2] + grain * 0.18));
     }
     bCtx.putImageData(bImg, 0, 0);
-    cCtx.putImageData(cImg, 0, 0);
 
     const map = new THREE.CanvasTexture(colorCanvas);
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(3, 3);
+    map.repeat.set(2, 2);
     map.colorSpace = THREE.SRGBColorSpace;
 
     const bumpMap = new THREE.CanvasTexture(bumpCanvas);
@@ -580,20 +575,22 @@ export class Physique3DScene {
 
     const { map, bumpMap } = this.createAnatomicalTextures();
 
-    // Matte anatomical MeshStandardMaterial (roughness 0.65, metalness 0 — zero plastic shine)
-    this.skinMat = new THREE.MeshStandardMaterial({
-      color: 0xeac2a6,
+    // Clean off-white modern studio sculpture material (smooth satin-matte finish, clear shadow relief)
+    this.skinMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf4f6f9,
       map,
       bumpMap,
-      bumpScale: 0.016,
-      roughness: 0.65,
-      metalness: 0.0
+      bumpScale: 0.01,
+      roughness: 0.54,
+      metalness: 0.02,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.72
     });
 
-    // Seamless high-resolution MarchingCubes (54^3) — smooth & mobile-friendly
+    // High-resolution seamless MarchingCubes (56^3) for smooth, crisp anatomical transitions
     this.isolationVal = 44;
     this.subtractVal = 12;
-    this.bodyField = new MarchingCubes(54, this.skinMat, true, false, 90000);
+    this.bodyField = new MarchingCubes(56, this.skinMat, true, false, 96000);
     this.bodyField.isolation = this.isolationVal;
     this.bodyField.scale.set(1.64, 1.64, 1.64);
     this.bodyField.position.set(0, 0.04, 0);
@@ -611,7 +608,7 @@ export class Physique3DScene {
     this.scanRingMat = new THREE.MeshBasicMaterial({
       color: 0x10b981,
       transparent: true,
-      opacity: 0.82
+      opacity: 0.84
     });
     this.scanRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.014, 12, 56), this.scanRingMat);
     this.scanRing.rotation.x = Math.PI / 2;
@@ -640,7 +637,7 @@ export class Physique3DScene {
     const dz = p1[2] - p0[2];
     const dist = Math.hypot(dx, dy, dz);
     const minR = Math.max(0.014, Math.min(rStart, rEnd));
-    const steps = Math.max(4, Math.ceil(dist / (minR * 0.58)));
+    const steps = Math.max(4, Math.ceil(dist / (minR * 0.56)));
 
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
@@ -655,7 +652,8 @@ export class Physique3DScene {
   /**
    * Sculpt distinct Male & Female anatomical proportions dynamically driven by BMI & Body Fat %:
    * - Male: broader shoulders, wide sculpted chest/pecs, straight/V-taper waist, defined abs when lean
-   * - Female: narrower graceful shoulders, noticeably smaller tapered waist, fuller natural hip & thigh curves
+   * - Female: narrower graceful shoulders, fuller proportional bust, noticeably slimmer hourglass waist,
+   *   dominant smooth hip/glute/thigh curves & natural lumbar back arch
    */
   sculptFromMetrics({ gender, bmi, bodyfat, statusTier }) {
     if (!this.renderer || !this.bodyField) return;
@@ -672,19 +670,19 @@ export class Physique3DScene {
     const muscle = Math.max(0, Math.min(1, ((clampedBmi - 18.2) / 7.2) * (0.35 + leanness * 0.65)));
 
     // Clear Male vs Female anatomical dimensions
-    const shoulderX = (isFemale ? 0.084 : 0.122) - slim * 0.011 + muscle * (isFemale ? 0.012 : 0.024) + fatExcess * 0.016;
-    const chestCoreR = (isFemale ? 0.048 : 0.062) - slim * 0.009 + muscle * 0.012 + fatExcess * 0.022;
-    const pecR = (isFemale ? 0.042 : 0.045) - slim * 0.007 + muscle * (isFemale ? 0.007 : 0.016) + fatExcess * 0.012;
-    const waistCoreR = (isFemale ? 0.037 : 0.05) - slim * 0.007 + fatExcess * 0.036;
-    const hipX = (isFemale ? 0.064 : 0.044) - slim * 0.006 + muscle * 0.008 + fatExcess * 0.018;
-    const hipR = (isFemale ? 0.064 : 0.053) - slim * 0.008 + muscle * 0.01 + fatExcess * 0.026;
-    const deltoidR = (isFemale ? 0.028 : 0.041) - slim * 0.005 + muscle * (isFemale ? 0.008 : 0.015) + fatExcess * 0.007;
-    const armR = (isFemale ? 0.022 : 0.03) - slim * 0.0045 + muscle * (isFemale ? 0.007 : 0.012) + fatExcess * 0.009;
-    const thighR = (isFemale ? 0.046 : 0.044) - slim * 0.008 + muscle * 0.013 + fatExcess * 0.016;
-    const calfR = (isFemale ? 0.026 : 0.031) - slim * 0.0045 + muscle * 0.009 + fatExcess * 0.007;
+    const shoulderX = (isFemale ? 0.08 : 0.122) - slim * 0.011 + muscle * (isFemale ? 0.01 : 0.024) + fatExcess * 0.015;
+    const chestCoreR = (isFemale ? 0.044 : 0.062) - slim * 0.008 + muscle * 0.011 + fatExcess * 0.021;
+    const pecR = (isFemale ? 0.051 : 0.045) - slim * 0.006 + muscle * (isFemale ? 0.005 : 0.016) + fatExcess * 0.014;
+    const waistCoreR = (isFemale ? 0.032 : 0.05) - slim * 0.006 + fatExcess * 0.036;
+    const hipX = (isFemale ? 0.072 : 0.044) - slim * 0.006 + muscle * 0.009 + fatExcess * 0.019;
+    const hipR = (isFemale ? 0.068 : 0.053) - slim * 0.008 + muscle * 0.011 + fatExcess * 0.026;
+    const deltoidR = (isFemale ? 0.026 : 0.041) - slim * 0.005 + muscle * (isFemale ? 0.007 : 0.015) + fatExcess * 0.006;
+    const armR = (isFemale ? 0.021 : 0.03) - slim * 0.004 + muscle * (isFemale ? 0.006 : 0.012) + fatExcess * 0.009;
+    const thighR = (isFemale ? 0.049 : 0.044) - slim * 0.008 + muscle * 0.013 + fatExcess * 0.016;
+    const calfR = (isFemale ? 0.025 : 0.031) - slim * 0.0045 + muscle * 0.008 + fatExcess * 0.007;
 
     // Sync waist indicator ring radius with actual waist/belly width
-    this.waistRingTargetScale = 0.86 + (waistCoreR - 0.037) * 8.5 + fatExcess * 0.42;
+    this.waistRingTargetScale = 0.82 + (waistCoreR - 0.032) * 8.4 + fatExcess * 0.42;
 
     const field = this.bodyField;
     field.reset();
@@ -692,46 +690,64 @@ export class Physique3DScene {
     // === 1. HEAD & DEFINED NECK ===
     this.addRadius(0.5, 0.88, 0.5, 0.048); // Cranium
     this.addRadius(0.5, 0.846, 0.514, 0.033); // Jaw & face
-    this.addLimb([0.5, 0.832, 0.496], [0.5, 0.766, 0.495], isFemale ? 0.021 : 0.025, (isFemale ? 0.024 : 0.029) + muscle * 0.004);
+    this.addLimb([0.5, 0.832, 0.496], [0.5, 0.766, 0.495], isFemale ? 0.02 : 0.025, (isFemale ? 0.023 : 0.029) + muscle * 0.004);
 
     // Clavicle / Collarbone & Trapezius slope
     [-1, 1].forEach((s) => {
       this.addLimb(
-        [0.5 + s * 0.016, 0.758, 0.489],
+        [0.5 + s * 0.015, 0.758, 0.489],
         [0.5 + s * (shoulderX * 0.86), 0.735, 0.492],
-        (isFemale ? 0.02 : 0.027) + muscle * (isFemale ? 0.004 : 0.01),
+        (isFemale ? 0.018 : 0.027) + muscle * (isFemale ? 0.003 : 0.01),
         deltoidR * 0.82
       );
-      this.addRadius(0.5 + s * (isFemale ? 0.042 : 0.056), 0.742, 0.52, 0.019);
+      this.addRadius(0.5 + s * (isFemale ? 0.04 : 0.056), 0.742, 0.52, 0.018);
     });
 
-    // === 2. INNER SPINE & RIB-TO-PELVIS CORE ===
-    this.addLimb([0.5, 0.745, 0.486], [0.5, 0.642, 0.486], chestCoreR * 0.92, chestCoreR * 0.8);
-    this.addLimb([0.5, 0.642, 0.488], [0.5, 0.492, 0.492], waistCoreR, hipR * 0.94);
+    // === 2. INNER SPINE & NATURAL BACK CURVE (Graceful Lumbar Arch for Female) ===
+    const lumbarZ = isFemale ? 0.498 : 0.488; // Slight forward lumbar arch on female back
+    this.addLimb([0.5, 0.745, 0.484], [0.5, 0.652, 0.486], chestCoreR * 0.92, chestCoreR * 0.78);
+    this.addLimb([0.5, 0.652, 0.486], [0.5, 0.578, lumbarZ], chestCoreR * 0.74, waistCoreR);
+    this.addLimb([0.5, 0.578, lumbarZ], [0.5, 0.488, isFemale ? 0.486 : 0.492], waistCoreR, hipR * 0.94);
 
-    // === 3. CHEST (MALE BROAD PECS / FEMALE CONTOUR) & LATS ===
+    // === 3. CHEST (FULLER SCULPTED FEMALE BUST / MALE BROAD PECS) & BACK ===
     [-1, 1].forEach((s) => {
-      const pecX = 0.5 + s * ((isFemale ? 0.038 : 0.048) + muscle * 0.005);
-      const pecY = isFemale ? 0.688 : 0.704;
-      const pecZ = (isFemale ? 0.538 : 0.532) + muscle * 0.012 + fatExcess * 0.012;
-      this.addRadius(pecX, pecY, pecZ, pecR);
+      if (isFemale) {
+        // Fuller, rounded, realistic anatomical female chest/bust contour with smooth under-curve
+        const bustX = 0.5 + s * (0.04 + fatExcess * 0.004);
+        const bustY = 0.684;
+        const bustZ = 0.548 + fatExcess * 0.012;
+        this.addRadius(bustX, bustY, bustZ, pecR);
+        // Smooth upper-chest transition into collarbone (avoids abrupt ledge)
+        this.addRadius(bustX - s * 0.004, 0.708, bustZ - 0.018, pecR * 0.76);
+        // Soft lower-outer fullness
+        this.addRadius(bustX + s * 0.008, 0.668, bustZ - 0.006, pecR * 0.8);
 
-      if (!isFemale) {
-        // Broad lower-outer pectoral shelf for male chest definition
+        // Graceful upper back & subtle tapered ribcage
+        this.addLimb(
+          [0.5 + s * 0.042, 0.71, 0.472],
+          [0.5 + s * (0.024 + fatExcess * 0.02), 0.59, 0.492],
+          0.027 + muscle * 0.006 + fatExcess * 0.01,
+          0.021 + fatExcess * 0.016
+        );
+        this.addRadius(0.5 + s * 0.032, 0.718, 0.456, 0.027 + muscle * 0.005);
+      } else {
+        // Male broad sculpted pectorals & V-taper lats
+        const pecX = 0.5 + s * (0.048 + muscle * 0.005);
+        const pecZ = 0.532 + muscle * 0.012 + fatExcess * 0.012;
+        this.addRadius(pecX, 0.704, pecZ, pecR);
         this.addRadius(pecX + s * 0.015, 0.684, pecZ - 0.004, pecR * 0.84);
-      }
 
-      // Lats (strong V-taper on male, gentler contour on female)
-      this.addLimb(
-        [0.5 + s * ((isFemale ? 0.046 : 0.064) + muscle * (isFemale ? 0.01 : 0.02)), 0.708, 0.474],
-        [0.5 + s * ((isFemale ? 0.03 : 0.04) + fatExcess * 0.022), 0.59, 0.486],
-        (isFemale ? 0.03 : 0.04) + muscle * 0.012 + fatExcess * 0.012,
-        (isFemale ? 0.024 : 0.031) + fatExcess * 0.018
-      );
-      this.addRadius(0.5 + s * (isFemale ? 0.034 : 0.044), 0.715, 0.456, 0.03 + muscle * 0.008);
+        this.addLimb(
+          [0.5 + s * (0.064 + muscle * 0.02), 0.708, 0.474],
+          [0.5 + s * (0.04 + fatExcess * 0.022), 0.59, 0.486],
+          0.04 + muscle * 0.012 + fatExcess * 0.012,
+          0.031 + fatExcess * 0.018
+        );
+        this.addRadius(0.5 + s * 0.044, 0.715, 0.456, 0.03 + muscle * 0.008);
+      }
     });
 
-    // === 4. SCULPTED ABS vs DYNAMIC BELLY ===
+    // === 4. SCULPTED WAIST / ABS vs DYNAMIC BELLY ===
     if (fatExcess > 0.28) {
       const bellyR = 0.046 + fatExcess * 0.052;
       this.addRadius(0.5, 0.578, 0.528 + fatExcess * 0.042, bellyR);
@@ -739,11 +755,11 @@ export class Physique3DScene {
       [-1, 1].forEach((s) => {
         this.addRadius(0.5 + s * (0.046 + fatExcess * 0.026), 0.558, 0.498, 0.035 + fatExcess * 0.028);
       });
-    } else {
-      // Crisp 3-row 6-pack abs relief (stronger on male, subtle athletic tone on female)
+    } else if (!isFemale) {
+      // Male 6-pack abs relief & obliques
       const abDef = Math.max(0.45, leanness) * (1 - slim * 0.35);
-      const abR = (isFemale ? 0.019 : 0.023) + muscle * (isFemale ? 0.004 : 0.008) * abDef;
-      const abZ = (isFemale ? 0.52 : 0.53) + muscle * 0.01 * abDef;
+      const abR = 0.023 + muscle * 0.008 * abDef;
+      const abZ = 0.53 + muscle * 0.01 * abDef;
 
       [0.634, 0.591, 0.547].forEach((rowY, rowIdx) => {
         const rowSpread = rowIdx === 2 ? 0.019 : 0.023;
@@ -752,60 +768,78 @@ export class Physique3DScene {
         });
       });
 
-      // Obliques framing the waist
       [-1, 1].forEach((s) => {
         this.addLimb(
-          [0.5 + s * ((isFemale ? 0.038 : 0.049) + muscle * 0.005), 0.624, 0.504],
-          [0.5 + s * ((isFemale ? 0.036 : 0.043) + fatExcess * 0.015), 0.524, 0.508],
+          [0.5 + s * (0.049 + muscle * 0.005), 0.624, 0.504],
+          [0.5 + s * (0.043 + fatExcess * 0.015), 0.524, 0.508],
           0.022 + muscle * 0.004,
           0.024 + fatExcess * 0.012
         );
       });
+    } else {
+      // Female toned, smooth narrow hourglass abdomen (keeps waist clearly pinched & smooth)
+      const abZ = 0.516 + muscle * 0.005;
+      [-1, 1].forEach((s) => {
+        this.addRadius(0.5 + s * 0.017, 0.618, abZ, 0.017 + muscle * 0.003);
+        this.addRadius(0.5 + s * 0.016, 0.574, abZ, 0.016 + muscle * 0.003);
+      });
     }
 
-    // === 5. PELVIS, HIPS & GLUTES (Curvier natural hips for Female) ===
+    // === 5. PELVIS, HIPS & SCULPTED GLUTES (Dominant Hourglass Hip & Glute Curve for Female) ===
     [-1, 1].forEach((s) => {
-      this.addRadius(0.5 + s * hipX, 0.486, 0.495, hipR * (isFemale ? 0.9 : 0.82));
-      // Smooth hip-to-waist flare for natural female silhouette
       if (isFemale) {
-        this.addRadius(0.5 + s * (hipX * 0.95), 0.456, 0.496, hipR * 0.8);
+        // Smooth flared iliac hip crest -> outer hip -> upper thigh sweep
+        this.addRadius(0.5 + s * (hipX * 0.86), 0.506, 0.495, hipR * 0.78);
+        this.addRadius(0.5 + s * hipX, 0.476, 0.494, hipR * 0.92);
+        this.addRadius(0.5 + s * (hipX * 0.98), 0.442, 0.496, hipR * 0.82);
+        // Sculpted full glute projection complementing the lumbar back arch
+        this.addRadius(
+          0.5 + s * (hipX * 0.74),
+          0.468,
+          0.446 - fatExcess * 0.01,
+          0.056 + muscle * 0.012 + fatExcess * 0.018
+        );
+      } else {
+        this.addRadius(0.5 + s * hipX, 0.486, 0.495, hipR * 0.82);
+        this.addRadius(
+          0.5 + s * (hipX * 0.8),
+          0.472,
+          0.46 - fatExcess * 0.008,
+          0.044 + muscle * 0.011 + fatExcess * 0.018
+        );
       }
-      this.addRadius(
-        0.5 + s * (hipX * 0.8),
-        0.472,
-        0.46 - fatExcess * 0.008,
-        (isFemale ? 0.05 : 0.044) + muscle * 0.011 + fatExcess * 0.018
-      );
     });
 
     // === 6. ARMS (Clean torso clearance + Deltoids/Biceps/Triceps) ===
     [-1, 1].forEach((s) => {
       const shX = 0.5 + s * shoulderX;
-      const elX = shX + s * (0.044 + fatExcess * 0.022);
-      const wrX = elX + s * 0.028;
+      const elX = shX + s * ((isFemale ? 0.052 : 0.044) + fatExcess * 0.022);
+      const wrX = elX + s * 0.03;
 
       this.addRadius(shX, 0.728, 0.496, deltoidR);
       this.addRadius(shX + s * 0.006, 0.718, 0.51, deltoidR * 0.76);
 
-      this.addLimb([shX, 0.72, 0.495], [elX, 0.585, 0.492], armR * 1.04, armR * 0.84);
-      this.addRadius(shX + s * 0.022, 0.652, 0.512, armR * (0.85 + muscle * (isFemale ? 0.22 : 0.42)));
-      this.addRadius(shX + s * 0.024, 0.658, 0.476, armR * (0.82 + muscle * (isFemale ? 0.2 : 0.36)));
+      this.addLimb([shX, 0.72, 0.495], [elX, 0.585, 0.492], armR * 1.02, armR * 0.82);
+      this.addRadius(shX + s * 0.022, 0.652, 0.512, armR * (0.84 + muscle * (isFemale ? 0.2 : 0.42)));
+      this.addRadius(shX + s * 0.024, 0.658, 0.476, armR * (0.8 + muscle * (isFemale ? 0.18 : 0.36)));
 
-      this.addLimb([elX, 0.585, 0.492], [wrX, 0.455, 0.506], armR * 0.85, Math.max(0.017, armR * 0.58));
-      this.addRadius(wrX + s * 0.004, 0.432, 0.51, 0.02);
+      this.addLimb([elX, 0.585, 0.492], [wrX, 0.455, 0.506], armR * 0.84, Math.max(0.016, armR * 0.56));
+      this.addRadius(wrX + s * 0.004, 0.432, 0.51, 0.019);
     });
 
-    // === 7. LEGS (Natural Thigh Curve, Quads, Calves & Feet) ===
+    // === 7. LEGS (Dominant Smooth Thigh Curve, Quads, Calves & Feet) ===
     [-1, 1].forEach((s) => {
-      const topX = 0.5 + s * (hipX * 0.88);
-      const kneeX = 0.5 + s * (isFemale ? 0.054 : 0.058);
-      const ankleX = 0.5 + s * (isFemale ? 0.054 : 0.06);
+      const topX = 0.5 + s * (hipX * (isFemale ? 0.86 : 0.88));
+      const kneeX = 0.5 + s * (isFemale ? 0.052 : 0.058);
+      const ankleX = 0.5 + s * (isFemale ? 0.052 : 0.06);
 
-      this.addLimb([topX, 0.474, 0.496], [kneeX, 0.3, 0.502], thighR, thighR * 0.68);
-      this.addRadius(topX + s * 0.012, 0.392, 0.516, thighR * (0.8 + muscle * 0.3));
-      this.addLimb([kneeX, 0.3, 0.5], [ankleX, 0.145, 0.492], calfR * 0.94, Math.max(0.018, calfR * 0.62));
+      this.addLimb([topX, 0.468, 0.495], [kneeX, 0.3, 0.502], thighR, thighR * 0.66);
+      // Outer thigh & quad sweep
+      this.addRadius(topX + s * (isFemale ? 0.014 : 0.012), 0.396, 0.514, thighR * (0.82 + muscle * 0.28));
+      // Calf & slender ankle
+      this.addLimb([kneeX, 0.3, 0.5], [ankleX, 0.145, 0.492], calfR * 0.94, Math.max(0.017, calfR * 0.6));
       this.addRadius(ankleX, 0.242, 0.478, calfR * (0.86 + muscle * 0.28));
-      this.addLimb([ankleX, 0.135, 0.494], [ankleX, 0.128, 0.542], 0.022, 0.018);
+      this.addLimb([ankleX, 0.135, 0.494], [ankleX, 0.128, 0.542], 0.021, 0.017);
     });
 
     field.update();
@@ -831,7 +865,9 @@ export class Physique3DScene {
 
   setTheme(theme) {
     if (!this.renderer) return;
-    this.ambient.intensity = theme === 'light' ? 0.56 : 0.34;
+    // Keep crisp shadow contrast on the white sculpture in both Light and Dark themes
+    this.ambient.intensity = theme === 'light' ? 0.28 : 0.24;
+    this.keyLight.intensity = theme === 'light' ? 2.05 : 2.25;
   }
 
   bindEvents() {

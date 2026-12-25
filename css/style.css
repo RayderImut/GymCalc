@@ -844,10 +844,16 @@ input[type="range"]::-moz-range-thumb {
   height: 220px;
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.14), transparent 70%),
+    radial-gradient(circle at 50% 45%, rgba(var(--primary-rgb), 0.14), transparent 70%),
     var(--background-elevated);
   overflow: hidden;
   border: 1px solid var(--border);
+}
+
+:root[data-theme="light"] .physique-stage {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(15, 23, 42, 0.08), rgba(148, 163, 184, 0.36) 75%),
+    linear-gradient(180deg, #dbe4ee 0%, #cbd5e1 100%);
 }
 
 #physique3dCanvas {
